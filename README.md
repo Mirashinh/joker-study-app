@@ -1,0 +1,76 @@
+# Joker Study app
+
+A study app that runs entirely on your Mac: a focus timer, spaced-repetition cards, a PDF library with a local AI chat, and notes. No account, no cloud, no tracking.
+
+![Focus session](docs/images/focus.jpg)
+
+| | |
+| --- | --- |
+| ![Cards](docs/images/cards.jpg) | ![Notes](docs/images/notes.jpg) |
+
+## What it does
+
+- **Focus**: 50/10 sessions with adjustable durations, pauses, overtime, end notes, categories and simple statistics. Juno the fox studies with you until the session ends.
+- **Cards**: decks, FSRS scheduling, cloze and image occlusion, filtered decks, search, and `.apkg` import and export. It runs on the real [Anki](https://apps.ankiweb.net) engine.
+- **Library**: drop in PDFs or whole folders, read, highlight, and search. Scanned pages are read with Apple's offline OCR. Ask questions in English or French: answers cite passages, and a click opens the right page.
+- **Notes**: block editor with a `/` menu, nested pages, links and backlinks, equations, history, Markdown import, and databases with table, board, calendar, gallery, list and timeline views.
+- **Between modules**: suggest cards from a note or a PDF page. Nothing enters a deck until you accept it.
+- **Backups**: automatic, verified, and restorable from the app. A second copy goes to Google Drive if its desktop app is installed.
+
+## Requirements
+
+- macOS (the OCR uses Apple's Vision)
+- Python 3.14 or later
+- Node.js
+- [Ollama](https://ollama.com), only for the AI features
+
+## Start
+
+```bash
+git clone https://github.com/Mirashinh/joker-study-app.git
+cd joker-study-app
+./start.command
+```
+
+You can also double-click `start.command`. The first launch installs what it needs, then the app opens at <http://127.0.0.1:5055>. It only accepts connections from your own computer.
+
+### Local AI (optional)
+
+```bash
+ollama pull qwen3.5:4b
+ollama pull qwen3-embedding:0.6b
+```
+
+The first model answers questions and suggests cards. The second finds passages by meaning, including French questions about an English course. Any other chat model installed in Ollama also works. Small models make mistakes, especially in maths: check the cited page.
+
+## Your data
+
+Everything stays in `data/`, and backups go to `~/Documents/Joker Study Backups`. Git ignores your data, your decks and your pictures.
+
+To use your own pictures, see [theme/README.md](theme/README.md).
+
+## Development
+
+The server is FastAPI and SQLite, the interface is React and TypeScript. Each module lives in its own folder and never imports another one: [docs/modules.md](docs/modules.md) explains the contract.
+
+```bash
+.venv/bin/pip install -r requirements-dev.txt
+```
+
+```bash
+.venv/bin/pytest -q && npm --prefix web run lint && npm --prefix web test && npm --prefix web run build
+```
+
+Set `JOKER_SANDBOX` to a temporary folder when trying things out, so that your real data is never touched.
+
+## Known limits
+
+- Relations, rollups and formulas are not available in databases yet.
+- Matrices and some formulas are badly extracted from PDFs. The original page is always visible.
+- Large deck imports block the app while they run.
+
+## Licence
+
+[AGPL-3.0](LICENSE), because the Cards module uses Anki's engine. This project is not affiliated with Anki.
+
+Juno, Pip and the study scene are original drawings made for this app. The fonts (Anton, Archivo Black, Abril Fatface, Barlow) are under the OFL.

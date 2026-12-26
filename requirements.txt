@@ -1,0 +1,9 @@
+fastapi==0.168.5
+uvicorn==0.58.0
+python-multipart
+# Cartes
+anki==26.11
+# Librairie
+pypdfium2==5.16.0
+ocrmac==1.0.1
+numpy

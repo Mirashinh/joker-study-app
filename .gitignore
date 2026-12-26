@@ -1,0 +1,17 @@
+# Personal data and pictures: never versioned
+/data/
+/data-abimee-*
+/data-avant-restauration-*
+/.restore-*
+/theme/*
+!/theme/README.md
+*.apkg
+*.colpkg
+.DS_Store
+# Tools
+/.venv/
+node_modules/
+/web/dist/
+__pycache__/
+.pytest_cache/
+*.tsbuildinfo

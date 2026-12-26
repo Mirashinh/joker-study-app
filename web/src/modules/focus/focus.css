@@ -1,0 +1,72 @@
+/* --- scene: the content stays in the left half --- */
+.focus-scene { min-height: 100%; border: 4px solid #fff; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; padding: 1.6rem clamp(1rem, 3vw, 2.4rem) 1.8rem; }
+.focus-top { display: grid; gap: .8rem; justify-items: start; }
+.focus-top > div:first-child { display: grid; justify-items: start; }
+.focus-aim { font: italic 700 1.7rem/1.15 var(--label); overflow-wrap: anywhere; max-width: 24ch; margin-bottom: .3rem; }
+.focus-chip { display: inline-flex; align-items: center; gap: .45rem; font: italic 600 1.1rem/1.2 var(--label); }
+.focus-chip i { width: .8rem; height: .8rem; flex: none; box-shadow: 0 0 0 2px #fff; }
+.focus-clock { font: 400 clamp(6rem, 15vw, 11rem)/.95 var(--display); align-self: center; padding: 1.5rem 0; text-shadow: 6px 6px 0 var(--red); white-space: nowrap; }
+.focus-clock.plus { font-size: clamp(5.6rem, 12.5vw, 9.5rem); }
+.focus-clock.long { font-size: clamp(4.3rem, 9.5vw, 7.2rem); }
+.focus-clock span { display: inline-block; width: .5em; text-align: center; }
+.focus-clock .thin { width: .25em; }
+.focus-clock .thin:first-child { width: .42em; }
+.focus-scene.over .focus-clock { text-shadow: 6px 6px 0 var(--ink); }
+.focus-held .focus-clock { color: var(--grey); text-shadow: 6px 6px 0 var(--ink-3); }
+.focus-low { display: grid; justify-items: start; gap: 1.6rem; }
+.focus-who { display: flex; align-items: center; gap: 1.2rem; max-width: 30rem; }
+.focus-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.focus-buttons .link { min-height: 44px; padding: 0 .4rem; }
+
+@media (min-width: 701px) {
+  .focus-scene > :is(.focus-top, .focus-clock, .focus-ready, .focus-low) { max-width: max(45%, 21rem); }
+}
+
+/* --- start and end note --- */
+.focus-ready { display: grid; align-content: center; justify-items: start; gap: 1.2rem; padding: 1.2rem 0; }
+.focus-form { width: min(100%, 33rem); padding: 1.5rem 1.4rem 1.6rem; }
+.focus-form form, .focus-edit { display: grid; gap: 1.1rem; }
+.focus-form .actions, .focus-edit .actions { margin-top: .3rem; }
+.focus-pair { display: grid; grid-template-columns: minmax(0, 1fr) 6rem; gap: 1.1rem; }
+.focus-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; align-items: end; }
+.focus-count { background: var(--ink); padding: .3rem .8rem .35rem; font: italic 600 1.1rem/1.2 var(--label); }
+.focus-minutes { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1.1rem; align-items: end; }
+:is(.focus-rest, .focus-colors, .focus-choices) { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+:is(.focus-rest, .focus-colors, .focus-choices) legend { font: italic 700 1rem/1.2 var(--label); letter-spacing: .05em; text-transform: uppercase; padding: 0 0 .3rem; }
+.focus-choices { display: grid; }
+:is(.focus-rest, .focus-choices) label { display: flex; align-items: center; gap: .6rem; min-height: 36px; line-height: 1.3; }
+:is(.focus-rest, .focus-choices) input { width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--red); }
+.focus-colors { gap: .7rem; }
+.focus-colors input { position: absolute; opacity: 0; }
+.focus-colors i { display: block; width: 36px; height: 36px; border: 3px solid var(--paper); cursor: pointer; }
+.focus-colors input:checked + i { box-shadow: 0 0 0 3px var(--ink); }
+.focus-colors input:focus-visible + i { outline: 3px solid var(--red); outline-offset: 5px; }
+
+/* --- statistiques --- */
+.focus-stack { display: grid; gap: 2rem; }
+.focus-big { font: 400 4.2rem/1.1 var(--display); }
+.focus-bars { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; gap: .55rem; }
+.focus-bars li { display: grid; grid-template-columns: 6.2rem 1fr 4.2rem; align-items: center; gap: .7rem; }
+.focus-bars li > span { overflow-wrap: anywhere; line-height: 1.2; }
+.focus-bars li > span:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.focus-bars span i { display: inline-block; width: .7rem; height: .7rem; margin-right: .4rem; }
+.focus-bars div { border-left: 2px solid var(--ink); }
+.focus-bars b { display: block; height: 16px; background: var(--red); border-radius: 0 4px 4px 0; }
+.focus-history h3 { font: italic 700 1.15rem/1.2 var(--label); text-transform: uppercase; letter-spacing: .04em; color: var(--red-deep); margin-bottom: .3rem; }
+.focus-history .focus-chip { margin-left: .5rem; }
+.focus-note { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .3rem; max-width: 65ch; }
+.focus-archived { margin-top: 1.4rem; }
+.focus-archived summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.focus-small-clock { margin-left: auto; font: 400 1.05rem/1 var(--display); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 620px) {
+  .focus-scene { padding: 1.1rem .9rem 1.4rem; }
+  .focus-clock, .focus-clock.plus { font-size: min(6.4rem, 29vw); }
+  .focus-clock { align-self: start; }
+  .focus-ready { align-content: start; gap: .9rem; }
+  .focus-clock.long { font-size: min(4.6rem, 21vw); }
+  .focus-who .portrait { --size: 72px !important; margin-left: .4rem; }
+  .focus-who .bubble { padding: .7rem 1.1rem .8rem 1.6rem; }
+  .focus-minutes { grid-template-columns: 1fr; gap: .4rem; }
+  .focus-bars li { grid-template-columns: 5rem 1fr 3.9rem; }
+}
