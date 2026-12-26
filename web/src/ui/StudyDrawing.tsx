@@ -86,7 +86,7 @@ export function StudyDrawing({ mood }: { mood: "focus" | "over" | "pause" }) {
   );
 }
 
-function Mug({ x, y }: { x: number; y: number }) {
+export function Mug({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <g className="steam" fill="none" stroke="#fff8e6" strokeWidth="7" strokeLinecap="round"><path d="M32-12q-14-18 0-36t0-34" /><path d="M62-12q-14-18 0-36t0-34" /></g>
@@ -95,7 +95,7 @@ function Mug({ x, y }: { x: number; y: number }) {
   );
 }
 
-function PipShape() {
+export function PipShape() {
   return (
     <>
       <path d="M12 60 6 6l36 24q28-10 56 0L134 6l-6 54q14 104-58 104T12 60Z" fill="#8f7bd8" />

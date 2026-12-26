@@ -306,7 +306,7 @@ def test_settings_out_of_range_are_refused(focus, change):
 
 def test_settings_apply_to_the_next_session_only(focus):
     focus.start()
-    settings = {**focus.state()["settings"], "focus_minutes": 25, "scene": "illustration", "animation": False}
+    settings = {**focus.state()["settings"], "focus_minutes": 25, "scene": "juno", "animation": False}
     s = focus.call("PUT", "/settings", settings)
     assert s["settings"] == settings and s["session"]["planned_s"] == 3000
     focus.act("abandon")

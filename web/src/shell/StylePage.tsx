@@ -61,7 +61,7 @@ export function StylePage() {
           ))}
         </div>
         <Panel tone="ink" tag="Credits">
-          <p>Juno, Pip and the study scene are original drawings made for this app. Pictures you add to the theme folder stay on your computer.</p>
+          <p>Milo, Juno, Pip and the study scenes are original drawings made for this app. Pictures you add to the theme folder stay on your computer.</p>
           <p className="muted">Fonts under the OFL licence: Anton, Archivo Black, Abril Fatface, Barlow.</p>
         </Panel>
       </div>

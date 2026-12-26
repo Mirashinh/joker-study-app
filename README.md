@@ -10,7 +10,7 @@ A study app that runs entirely on your Mac: a focus timer, spaced-repetition car
 
 ## What it does
 
-- **Focus**: 50/10 sessions with adjustable durations, pauses, overtime, end notes, categories and simple statistics. Juno the fox studies with you until the session ends.
+- **Focus**: 50/10 sessions with adjustable durations, pauses, overtime, end notes, categories and simple statistics. Milo, or Juno the fox, studies with you until the session ends.
 - **Cards**: decks, FSRS scheduling, cloze and image occlusion, filtered decks, search, and `.apkg` import and export. It runs on the real [Anki](https://apps.ankiweb.net) engine.
 - **Library**: drop in PDFs or whole folders, read, highlight, and search. Scanned pages are read with Apple's offline OCR. Ask questions in English or French: answers cite passages, and a click opens the right page.
 - **Notes**: block editor with a `/` menu, nested pages, links and backlinks, equations, history, Markdown import, and databases with table, board, calendar, gallery, list and timeline views.
@@ -73,4 +73,4 @@ Set `JOKER_SANDBOX` to a temporary folder when trying things out, so that your r
 
 [AGPL-3.0](LICENSE), because the Cards module uses Anki's engine. This project is not affiliated with Anki.
 
-Juno, Pip and the study scene are original drawings made for this app. The fonts (Anton, Archivo Black, Abril Fatface, Barlow) are under the OFL.
+Milo, Juno, Pip and the study scenes are original drawings made for this app. The fonts (Anton, Archivo Black, Abril Fatface, Barlow) are under the OFL.

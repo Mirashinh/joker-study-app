@@ -41,6 +41,32 @@
 .study-svg.pause .frame { stroke: #352c55; }
 .study-svg.pause .pip-eyes { opacity: 0; }
 .study-svg.pause .pip-shut { opacity: 1; }
+.cafe .wall { fill: #2a3160; }
+.cafe .frame-fill { fill: #171d3d; }
+.cafe .frame { stroke: #171d3d; stroke-width: 22; }
+.cafe .sky { fill: #34508a; }
+.cafe .hill { fill: #202b57; }
+.cafe .stars { fill: #ffd27a; }
+.cafe .rain path { stroke: #b9d2f5; stroke-width: 3; stroke-linecap: round; opacity: .7; }
+.cafe .shade { fill: #4fb3a5; }
+.cafe :is(.coat, .coat-sleeve) { fill: #3f5fa8; }
+.cafe .coat-sleeve { stroke: #2c4582; stroke-width: 5; }
+.cafe .lapel { stroke: #2c4582; stroke-width: 22; stroke-linecap: round; }
+.cafe .scarf { fill: #e2a52e; }
+.cafe .scarf-line { stroke: #b57d17; stroke-width: 5; }
+.cafe .phones { fill: #4fb3a5; }
+.cafe .phones-band { stroke: #e9e2ff; stroke-width: 12; fill: none; }
+.cafe .curls { fill: #7a4326; }
+.cafe .curl-line { stroke: #a4623b; stroke-width: 6; fill: none; stroke-linecap: round; }
+.cafe .cover { fill: #4fb3a5; }
+.cafe.over .wall { fill: #a34f63; }
+.cafe.over :is(.frame-fill, .frame) { fill: #6d2f45; }
+.cafe.over .frame { stroke: #6d2f45; }
+.cafe.over .sky { fill: #e58a5f; }
+.cafe.over .hill { fill: #8d4560; }
+.cafe.pause .wall { fill: #2f5a5e; }
+.cafe.pause :is(.frame-fill, .frame) { fill: #1d3d42; }
+.cafe.pause .frame { stroke: #1d3d42; }
 .pip-alone { width: 74%; height: 74%; }
 .pip-alone .pip-shut { opacity: 0; }
 
@@ -54,6 +80,9 @@
   .study-svg .stars circle:nth-child(2n) { animation-delay: -2s; }
   .study-svg .body { transform-origin: 1120px 700px; animation: sd-breathe 4.5s ease-in-out infinite alternate; }
   .study-svg.pause .head { transform-origin: 1126px 470px; animation: sd-sway 6s ease-in-out infinite alternate; }
+  .cafe .rain { animation: sd-rain 1.2s linear infinite; }
+  .cafe .lamp { transform-origin: 1130px 0; animation: sd-sway 7s ease-in-out infinite alternate; }
+  .cafe.focus .head { transform-origin: 1128px 470px; animation: sd-nod 5s ease-in-out infinite alternate; }
   .study-svg.focus .hand { animation: sd-write 9s linear infinite; }
   .study-svg.focus .ink-lines path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sd-line 27s linear infinite; }
   .study-svg.focus .ink-lines path:nth-child(2) { animation-name: sd-line2; }
@@ -68,6 +97,8 @@
   .still .study-svg .ink-lines path { stroke-dashoffset: 0 !important; }
 }
 @keyframes sd-twinkle { to { opacity: .25; } }
+@keyframes sd-rain { to { transform: translate(-45px, 330px); } }
+@keyframes sd-nod { from { transform: rotate(-1.5deg); } to { transform: rotate(2deg) translateY(3px); } }
 @keyframes sd-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
 @keyframes sd-breathe { to { transform: scale(1.004, 1.009); } }
 @keyframes sd-breathe2 { to { transform: translateY(-5px); } }

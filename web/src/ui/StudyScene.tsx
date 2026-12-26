@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { type Mood, Scene } from ".";
+import { StudyCafe } from "./StudyCafe";
 import { StudyDrawing } from "./StudyDrawing";
 import "./study.css";
 
-export type SceneSource = "dessin" | "illustration";
+export type SceneSource = "dessin" | "juno" | "illustration";
 
 export const SCENE_SOURCES: { id: SceneSource; label: string; note: string }[] = [
-  { id: "dessin", label: "Juno in the attic", note: "Animated scene, looping until the session ends." },
+  { id: "dessin", label: "Milo at the café", note: "Animated scene, looping until the session ends." },
+  { id: "juno", label: "Juno in the attic", note: "Animated scene, looping until the session ends." },
   { id: "illustration", label: "Your picture", note: "The image named cafe in the theme folder, still." },
 ];
 
@@ -18,7 +20,7 @@ export function StudyScene({ mood, source = "dessin", still = false, className =
   if (source === "illustration") return <Scene image="cafe" mood={mood} focus="70% 30%" className={cls}>{children}</Scene>;
   return (
     <div className={`study ${mood} ${cls}`}>
-      <div className="study-frame"><StudyDrawing mood={mood} /></div>
+      <div className="study-frame">{source === "juno" ? <StudyDrawing mood={mood} /> : <StudyCafe mood={mood} />}</div>
       <div className="study-veil" />
       {children}
     </div>
