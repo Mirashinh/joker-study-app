@@ -19,7 +19,7 @@ export function StudyScene({ mood, source = "dessin", still = false, className =
 
   if (source === "illustration") return <Scene image="cafe" mood={mood} focus="70% 30%" className={cls}>{children}</Scene>;
   return (
-    <div className={`study ${mood} ${cls}`}>
+    <div className={`study ${source} ${mood} ${cls}`}>
       <div className="study-frame">{source === "juno" ? <StudyDrawing mood={mood} /> : <StudyCafe mood={mood} />}</div>
       <div className="study-veil" />
       {children}

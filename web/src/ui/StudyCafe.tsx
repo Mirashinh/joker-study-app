@@ -1,32 +1,47 @@
 import { Mug, PipShape } from "./StudyDrawing";
 
-/** Original animated drawing: Milo studies in a corner café on a rainy night, with Pip beside him. */
+/** Original animated drawing: Milo studies in a red and black café on a rainy night, with Pip beside him. */
 export function StudyCafe({ mood }: { mood: "focus" | "over" | "pause" }) {
   const writing = mood !== "pause";
   return (
     <svg className={`study-svg cafe ${mood}`} viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMid slice" aria-hidden>
       <defs>
-        <radialGradient id="sc-glow" cx="1130" cy="190" r="560" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ffe3a3" stopOpacity=".8" /><stop offset=".45" stopColor="#ffc46b" stopOpacity=".22" /><stop offset="1" stopColor="#ffc46b" stopOpacity="0" />
-        </radialGradient>
-        <clipPath id="sc-pane"><path d="M620 90H1560V500H620Z" /></clipPath>
+        <pattern id="sc-dots" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><circle cx="5" cy="5" r="3.2" fill="#0b0b0d" /></pattern>
+        <pattern id="sc-check" width="56" height="56" patternUnits="userSpaceOnUse" y="604"><path d="M0 0h28v28H0ZM28 28h28v28H28Z" fill="#0b0b0d" /></pattern>
+        <clipPath id="sc-pane"><path d="M620 130H1250V500H620Z" /></clipPath>
       </defs>
+      {/* wall, slanted slabs and tiles */}
       <rect width="1600" height="900" className="wall" />
+      <path d="M1290 0H1480L1390 604H1200ZM470 0H560L470 604H380Z" className="slab" />
+      <path d="M1290 0H1600V604H1200Z" fill="url(#sc-dots)" opacity=".22" />
+      <path d="M0 604H1600V720H0Z" className="tiles" /><path d="M0 604H1600V720H0Z" fill="url(#sc-check)" />
 
       {/* wide window: street, lit windows and rain */}
-      <path d="M600 70H1580V520H600Z" className="frame-fill" />
+      <path d="M596 106H1274V524H596Z" className="frame-fill" />
       <g clipPath="url(#sc-pane)">
-        <path d="M620 90H1560V500H620Z" className="sky" />
-        <path d="M620 500V270h130v-60h120v110h110V190h150v130h120V230h140v90h170v180Z" className="hill" />
-        <g className="stars">{[[660, 310], [700, 360], [780, 250], [820, 300], [1010, 240], [1070, 300], [1290, 270], [1340, 340], [1440, 370], [1500, 410]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="20" height="26" />)}</g>
-        <g className="rain">{Array.from({ length: 34 }, (_, i) => <path key={i} d={`M${620 + ((i * 83) % 960)} ${-330 + ((i * 137) % 830)}l-6 44`} />)}</g>
+        <path d="M620 130H1250V500H620Z" className="sky" />
+        <path d="M620 500V290h96v-54h104v92h84V206h120v116h92V252h84v66h50v182Z" className="hill" />
+        <g className="stars">{[[646, 330], [684, 372], [742, 268], [780, 320], [932, 240], [976, 296], [1064, 352], [1140, 284], [1180, 340], [1216, 390]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="18" height="24" />)}</g>
+        <g className="rain">{Array.from({ length: 30 }, (_, i) => <path key={i} d={`M${620 + ((i * 83) % 660)} ${-330 + ((i * 137) % 830)}l-6 44`} />)}</g>
       </g>
-      <path d="M930 70v450M1260 70v450" className="frame" />
-      <path d="M580 512H1600v26H580Z" className="wood" />
+      <path d="M830 106v418M1040 106v418" className="frame" />
+      <path d="M572 516H1298v24H572Z" className="sill" />
+      {/* striped awning */}
+      {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${584 + i * 78} 62h78v74q-39 34-78 0Z`} className={i % 2 ? "stripe" : "stripe alt"} />)}
 
-      {/* hanging lamp */}
-      <rect width="1600" height="900" fill="url(#sc-glow)" className="light" />
-      <g className="lamp"><path d="M1130-10V96" stroke="#141a33" strokeWidth="7" /><path d="M1050 156q6-66 80-66t80 66Z" className="shade" /><path d="M1096 156h68q-6 26-34 26t-34-26Z" fill="#fff6d8" /></g>
+      {/* menu board and neon cup */}
+      <path d="m1352 250 196-12 8 214-198 8Z" className="board" />
+      <g className="chalk"><path d="m1384 288 92-5M1384 326l122-7M1384 358l104-6M1384 390l128-7M1384 422l84-4" /></g>
+      <g className="neon"><path d="M1398 96h88v40q0 34-34 34h-20q-34 0-34-34ZM1486 108q34-2 30 22-4 20-34 18" /><path d="M1424 76q-10-14 0-28M1456 76q-10-14 0-28" /></g>
+
+      {/* globe lamp and its hard cone of light */}
+      <path d="M1098 140 760 716H1500L1162 140Z" className="cone" />
+      <g className="lamp"><path d="M1130-10V64" stroke="#0b0b0d" strokeWidth="8" /><path d="M1098 62h64v16h-64Z" fill="#0b0b0d" /><circle cx="1130" cy="112" r="40" className="globe" /></g>
+
+      {/* Milo's sharp shadow */}
+      <g className="shade-cast" transform="translate(34 12)">
+        <path d="M944 740q-12-190 74-236 44-22 110-22t110 24q80 48 68 234Z" /><path d="M1010 330q-6-140 118-146 124 6 118 146-10 130-118 136-108-6-118-136Z" />
+      </g>
 
       {/* Milo */}
       <g className="body">
@@ -49,8 +64,8 @@ export function StudyCafe({ mood }: { mood: "focus" | "over" | "pause" }) {
         </g>
       </g>
 
-      {/* round table */}
-      <path d="M560 716H1600V900H560Z" className="wood" /><path d="M560 716H1600v16H560Z" className="desk-edge" />
+      {/* table */}
+      <path d="M560 716H1600V900H560Z" className="table" /><path d="M560 850H1600V900H560Z" className="table-front" /><path d="M560 842H1600v12H560Z" fill="#0b0b0d" />
 
       {/* notebook and loose sheets */}
       <path d="m1296 772 120-16 18 44-124 18Z" fill="#fffaf0" /><path d="m1318 782 80-10M1324 796l80-10" stroke="#b9b3a4" strokeWidth="4" strokeLinecap="round" />
