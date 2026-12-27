@@ -41,4 +41,4 @@ are under the [SIL Open Font License 1.1](https://openfontlicense.org).
 | [PyInstaller](https://www.pyinstaller.org/) | Python runtime bundling | GPL-2.0-or-later with bootloader exception |
 
 The build script downloads specific versions and verifies the checksums of the model weights and inference engine.
-The Focus clips in the personal edition and any media you add are outside the licence for the app's code and original artwork.
+The Persona media in the personal edition and any media you add are outside the licence for the app's code and original artwork.

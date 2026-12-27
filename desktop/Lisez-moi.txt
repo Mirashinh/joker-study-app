@@ -1,4 +1,4 @@
-JOKER STUDY · VERSION 1.0
+JOKER STUDY · VERSION 1.0.1
 
 Glissez Joker Study dans Applications et ouvrez l’app depuis ce dossier.
 Sur un Mac Apple Silicon avec macOS 14 ou plus récent.
@@ -19,8 +19,9 @@ Pour importer les données d’une installation précédente, quittez les deux
 versions, gardez une copie de l’ancien dossier data et copiez son contenu
 dans Data sous Application Support avant de relancer l’application.
 
-Milo et Juno sont inclus. Pour utiliser vos vidéos, choisissez Open Theme
-Folder dans le menu Joker Study, ajoutez study.mp4 et break.mp4, relancez
-l’app et choisissez Study and break videos dans les réglages de Focus.
+Pour personnaliser les images ou vidéos, choisissez Open Theme Folder
+dans le menu Joker Study, ajoutez les fichiers et relancez l’app.
+Un fichier personnel remplace le visuel fourni qui porte le même nom
+sans extension. Les réglages de Focus permettent de choisir la scène.
 
 Le code source correspondant est inclus dans Source Code.zip.

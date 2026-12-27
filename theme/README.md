@@ -1,8 +1,10 @@
 # Your pictures
 
 Focus uses the included `study.mp4` and `break.mp4` by default. The other scene options are in Focus settings.
-Git tracks those two videos and this README. Add personal images with one of the names below
-(jpg, png, webp, avif or gif). Missing images fall back to the app's drawings or a plain background.
+The repository and the personal macOS installer include the Persona home banner, character portraits,
+café background, and the additional artwork available as note covers. The desktop app's Theme folder can
+override a bundled asset by name without its extension. Custom images can use jpg, png, webp, avif, or gif.
+Missing images fall back to the app's drawings or a plain background.
 
 | Name | Used for |
 | --- | --- |

@@ -68,11 +68,16 @@ icon=web/public/favicon.svg
 if [[ "${JOKER_PERSONAL_CLIPS:-0}" == 1 ]]; then
     icon=desktop/personal-mask.svg
     mkdir "$contents/Resources/Theme"
-    cp theme/study.mp4 theme/break.mp4 "$contents/Resources/Theme/"
+    cp theme/study.mp4 theme/break.mp4 \
+        theme/home.jpg theme/cafe.jpg theme/focus.png theme/overtime.png theme/mascot.png \
+        theme/fond-equipe.jpg theme/fond-fete.jpg theme/fond-toits.jpg \
+        theme/joker-cafe.png theme/joker-encre.png theme/joker-rouge.png \
+        theme/portrait-encre.png theme/portrait-rouge.png "$contents/Resources/Theme/"
     cat >> "$stage/Lisez-moi.txt" <<'TXT'
 
-Édition personnelle : les extraits de Joker et Morgana sont inclus.
-La scène Study and break videos les joue pendant le focus et la pause.
+L’édition personnelle inclut le thème Persona : l’image d’accueil,
+les portraits de Joker et Morgana, les décors et les deux extraits.
+La scène Study and break videos joue les extraits pendant le focus et la pause.
 TXT
 fi
 cp LICENSE THIRD_PARTY_LICENSES.md "$notices/"

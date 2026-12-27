@@ -21,14 +21,14 @@ A study app that runs entirely on your Mac: a focus timer, spaced-repetition car
 
 Download the personal Apple Silicon build from [Releases](https://github.com/Mirashinh/joker-study-app/releases).
 Open the disk image and drag Joker Study into Applications. The app requires macOS 14 or later and includes
-the server, the Focus clips, and the local chat and search models. Data and backups are stored in
+the server, the Persona theme, and the local chat and search models. Data and backups are stored in
 `~/Library/Application Support/Joker Study`, with Google Drive sync disabled in this edition.
 
 To build the same personal disk image from source on an Apple Silicon Mac, install Python 3.14, Node.js,
 and the Xcode command-line tools, then run:
 
 ```bash
-JOKER_PERSONAL_CLIPS=1 desktop/build-macos.sh "$(mktemp -d)" "$PWD/Joker-Study-1.0-Personal-macOS-arm64.dmg"
+JOKER_PERSONAL_CLIPS=1 desktop/build-macos.sh "$(mktemp -d)" "$PWD/Joker-Study-1.0.1-Personal-macOS-arm64.dmg"
 ```
 
 ## Running from source
@@ -61,7 +61,7 @@ The first model answers questions and suggests cards. The second finds passages 
 
 ## Data when running from source
 
-Everything stays in `data/`, and backups go to `~/Documents/Joker Study Backups`. Git ignores your data, decks and personal theme files. The two default Focus videos are included in the repository.
+Everything stays in `data/`, and backups go to `~/Documents/Joker Study Backups`. Git ignores your data, decks and personal theme files. The default Persona pictures and Focus videos are included in the repository.
 
 To use your own pictures or videos, see [theme/README.md](theme/README.md).
 
