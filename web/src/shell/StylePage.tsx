@@ -63,6 +63,8 @@ export function StylePage() {
         <Panel tone="ink" tag="Credits">
           <p>Milo, Juno, Pip and the study scenes are original drawings made for this app. Pictures you add to the theme folder stay on your computer.</p>
           <p className="muted">Fonts under the OFL licence: Anton, Archivo Black, Abril Fatface, Barlow.</p>
+          <p className="muted">Copyright © 2026 Mirashinh. Free software under the AGPL-3.0 or later, without warranty.{" "}
+            <a href="https://github.com/Mirashinh/joker-study-app" target="_blank" rel="noreferrer">Source code, licence and libraries used</a></p>
         </Panel>
       </div>
     </>

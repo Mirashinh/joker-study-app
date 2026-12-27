@@ -71,6 +71,16 @@ Set `JOKER_SANDBOX` to a temporary folder when trying things out, so that your r
 
 ## Licence
 
-[AGPL-3.0](LICENSE), because the Cards module uses Anki's engine. This project is not affiliated with Anki.
+Copyright (C) 2026 Mirashinh
 
-Milo, Juno, Pip and the study scenes are original drawings made for this app. The fonts (Anton, Archivo Black, Abril Fatface, Barlow) are under the OFL.
+This program is free software: you can redistribute it and modify it under the terms of the GNU Affero General Public
+License, version 3 or later. It comes without any warranty. See [LICENSE](LICENSE) for the full text.
+
+In short: you may use, change and share it, including commercially. If you distribute it, or let people use a modified
+version over a network, you must give them its source code under the same licence.
+
+The licence covers the code and the original artwork (Milo, Juno, Pip and their scenes). The libraries and fonts have
+their own licences, listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+This is an independent project. It is not affiliated with or endorsed by Anki, Obsidian, Ollama, Apple or Google, whose
+names belong to their owners.

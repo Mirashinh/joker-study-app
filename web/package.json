@@ -1,6 +1,12 @@
 {
   "name": "joker-study-web",
   "private": true,
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mirashinh/joker-study-app.git",
+    "directory": "web"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
