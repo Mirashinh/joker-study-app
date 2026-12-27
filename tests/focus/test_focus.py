@@ -75,7 +75,7 @@ def test_nothing_runs_until_asked_and_defaults_are_50_10_20_every_4(focus):
     s = focus.state()
     assert s["session"] is None and s["undo"] is None
     assert s["settings"] == {"focus_minutes": 50, "short_minutes": 10, "long_minutes": 20,
-                             "long_every": 4, "scene": "dessin", "animation": True}
+                             "long_every": 4, "scene": "clip", "animation": True}
 
 
 def test_full_cycle(focus, clock):

@@ -11,7 +11,7 @@ export const SCENE_SOURCES: { id: SceneSource; label: string; note: string }[] =
   { id: "dessin", label: "Milo at the café", note: "Animated scene, looping until the session ends." },
   { id: "juno", label: "Juno in the attic", note: "Animated scene, looping until the session ends." },
   { id: "illustration", label: "Your picture", note: "The image named cafe in the theme folder, still." },
-  { id: "clip", label: "Your video", note: "The video named study in the theme folder, looping without sound, and the one named break during breaks. Without study, Milo stays." },
+  { id: "clip", label: "Study and break videos", note: "The study and break videos in the theme folder loop without sound. Milo is the fallback when the study video is missing." },
 ];
 
 const video = (file?: string) => (file && /\.(mp4|webm|mov)$/i.test(file) ? file : undefined);

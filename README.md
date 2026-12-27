@@ -10,7 +10,7 @@ A study app that runs entirely on your Mac: a focus timer, spaced-repetition car
 
 ## What it does
 
-- **Focus**: 50/10 sessions with adjustable durations, pauses, overtime, end notes, categories and simple statistics. Milo, or Juno the fox, studies with you until the session ends.
+- **Focus**: 50/10 sessions with adjustable durations, pauses, overtime, end notes, categories and simple statistics. Silent video loops of Joker and Morgana play by default during study and breaks. Milo and Juno the fox are also available in Focus settings.
 - **Cards**: decks, FSRS scheduling, cloze and image occlusion, filtered decks, search, and `.apkg` import and export. It runs on the real [Anki](https://apps.ankiweb.net) engine.
 - **Library**: drop in PDFs or whole folders, read, highlight, and search. Scanned pages are read with Apple's offline OCR. Ask questions in English or French: answers cite passages, and a click opens the right page.
 - **Notes**: block editor with a `/` menu, nested pages, links and backlinks, equations, history, Markdown import, and databases with table, board, calendar, gallery, list and timeline views.
@@ -45,7 +45,7 @@ The first model answers questions and suggests cards. The second finds passages 
 
 ## Your data
 
-Everything stays in `data/`, and backups go to `~/Documents/Joker Study Backups`. Git ignores your data, your decks and your pictures.
+Everything stays in `data/`, and backups go to `~/Documents/Joker Study Backups`. Git ignores your data, decks and personal theme files. The two default Focus videos are included in the repository.
 
 To use your own pictures or videos, see [theme/README.md](theme/README.md).
 

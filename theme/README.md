@@ -1,7 +1,8 @@
 # Your pictures
 
-This folder stays on your computer: Git only tracks this file. Add an image with one of these names
-(jpg, png, webp, avif or gif). Without it, the app shows its own drawings or a plain background.
+Focus uses the included `study.mp4` and `break.mp4` by default. The other scene options are in Focus settings.
+Git tracks those two videos and this README. Add personal images with one of the names below
+(jpg, png, webp, avif or gif). Missing images fall back to the app's drawings or a plain background.
 
 | Name | Used for |
 | --- | --- |

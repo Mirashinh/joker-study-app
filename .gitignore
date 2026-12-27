@@ -1,10 +1,12 @@
-# Personal data and pictures: never versioned
+# Personal data and local theme files
 /data/
 /data-abimee-*
 /data-avant-restauration-*
 /.restore-*
 /theme/*
 !/theme/README.md
+!/theme/study.mp4
+!/theme/break.mp4
 *.apkg
 *.colpkg
 .DS_Store
