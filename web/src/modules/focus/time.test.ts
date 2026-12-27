@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clock, duration, elapsed, justEnded, phase, remaining, type Timed } from "./time";
+import { clock, duration, elapsed, phase, remaining, type Timed } from "./time";
 
 const T0 = Date.parse("2026-12-26T09:00:00.000+00:00");
 const min = 60_000;
@@ -53,21 +53,6 @@ describe("phase", () => {
     expect(phase(session({ state: "review" }), T0)).toBe("review");
     expect(phase(session({ kind: "break", planned_s: 600 }), T0 + min)).toBe("break");
     expect(phase(session({ kind: "break", planned_s: 600 }), T0 + 11 * min)).toBe("break-over");
-  });
-});
-
-describe("sound signal", () => {
-  it("rings once, when crossing zero", () => {
-    expect(justEnded(0.4, -0.1)).toBe(true);
-    expect(justEnded(-0.1, -0.6)).toBe(false);
-    expect(justEnded(10, 9)).toBe(false);
-  });
-  it("does not ring late: Mac asleep or reload", () => {
-    expect(justEnded(600, -1800)).toBe(false);
-    expect(justEnded(null, -1)).toBe(false);
-  });
-  it("tolerates a small delay of a background tab", () => {
-    expect(justEnded(1, -2)).toBe(true);
   });
 });
 

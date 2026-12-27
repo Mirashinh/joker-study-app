@@ -11,9 +11,6 @@ export interface Timed {
 
 export type Phase = "ready" | "focus" | "over" | "review" | "break" | "break-over";
 
-/** Delay beyond which the signal makes no sense (Mac asleep). */
-const LATE_S = 5;
-
 export function elapsed(s: Timed, now: number): number {
   const end = s.paused_since ?? s.ended_at;
   return Math.max(0, ((end ? Date.parse(end) : now) - Date.parse(s.started_at)) / 1000 - s.paused_s);
@@ -44,7 +41,3 @@ export function duration(seconds: number): string {
   if (m < 60) return `${m} min`;
   return m % 60 ? `${Math.floor(m / 60)} h ${two(m % 60)}` : `${m / 60} h`;
 }
-
-/** True when crossing zero, if seen live. `before` is null right after loading. */
-export const justEnded = (before: number | null, left: number) =>
-  before !== null && before > 0 && left <= 0 && left > -LATE_S;

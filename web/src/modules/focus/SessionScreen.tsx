@@ -25,7 +25,7 @@ function line(p: Phase, s: Session, now: number): string {
 }
 
 export function SessionScreen() {
-  const { state, error, now, muted } = useFocus();
+  const { state, error, now } = useFocus();
   if (!state) return error && <div className="page"><Notice kind="error">{error}</Notice></div>;
   const s = state.session;
   const p = phase(s, now);
@@ -40,7 +40,6 @@ export function SessionScreen() {
         </div>
         {error && <Notice kind="error">{error}</Notice>}
         {!s && state.undo && <Undo key={state.undo.id} undo={state.undo} />}
-        {(p === "focus" || p === "break") && muted && <Notice>Sound is off after a reload. Click the page to turn it back on.</Notice>}
       </header>
       {!s ? <Ready state={state} /> : p === "review" ? <Review key={s.id} state={state} session={s} /> : (
         <>

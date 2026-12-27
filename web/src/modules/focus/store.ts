@@ -1,8 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { api } from "../../core/api";
 import type { SceneSource } from "../../ui/StudyScene";
-import { canChime, chime, unlock } from "./chime";
-import { clock, justEnded, type Phase, phase, remaining, type Timed } from "./time";
+import { clock, type Phase, phase, remaining, type Timed } from "./time";
 
 export interface Category { id: number; name: string; color: string; subject_id: number | null; archived: boolean }
 export interface Settings {
@@ -22,17 +21,16 @@ export interface State {
   categories: Category[];
   last_category_id: number | null;
 }
-interface View { state: State | null; error: string | null; now: number; muted: boolean; busy: boolean }
+interface View { state: State | null; error: string | null; now: number; busy: boolean }
 
 /**
- * Outside React: the tab title and the signal must work even when another module is shown.
+ * Outside React: the tab title must work even when another module is shown.
  * The displayed time is recomputed on every tick, never counted.
  */
-let view: View = { state: null, error: null, now: Date.now(), muted: false, busy: false };
+let view: View = { state: null, error: null, now: Date.now(), busy: false };
 const listeners = new Set<() => void>();
 const others = new BroadcastChannel("joker-focus");
 let worker: Worker | null = null;
-let before: { id: number; left: number } | null = null;
 let lastBeat = Date.now();
 let turn = 0;
 let titled: string | null = null;
@@ -56,32 +54,19 @@ const TITLES: Record<Phase, string> = {
   focus: "Focus", over: "Overtime", break: "Break", "break-over": "Break over", ready: "", review: "",
 };
 
-/** Two windows open: only one rings, among those allowed to. */
-function ring(id: number) {
-  const key = "joker-focus-chime";
-  if (!canChime() || localStorage.getItem(key) === String(id)) return;
-  localStorage.setItem(key, String(id));
-  chime();
-}
-
 function beat() {
   const now = Date.now();
-  const slept = now - lastBeat > 5000;
+  if (now - lastBeat > 5000) void refresh(); // the Mac was asleep
   lastBeat = now;
-  if (slept) void refresh();
   const s = view.state?.session;
   if (s?.state !== "running") {
-    before = null;
     title(null);
     return;
   }
   const left = remaining(s, now);
-  if (!slept && justEnded(before?.id === s.id ? before.left : null, left)) ring(s.id);
-  before = { id: s.id, left };
   const text = clock(left);
   title(`${text} · ${s.paused_since ? "Paused" : TITLES[phase(s, now)]}`);
-  const muted = !canChime();
-  if (text !== clock(remaining(s, view.now)) || muted !== view.muted) set({ now, muted });
+  if (text !== clock(remaining(s, view.now))) set({ now });
 }
 
 function apply(state: State) {
@@ -127,18 +112,12 @@ async function send(run: () => Promise<State>): Promise<boolean> {
   }
 }
 
-export const start = (body: { intention: string; category_id: number | null; minutes: number }) => {
-  unlock();
-  return send(() => api.post<State>("/focus/start", body));
-};
-export const act = (id: number, action: "pause" | "resume" | "end" | "abandon" | "undo") => {
-  unlock();
-  return send(() => api.post<State>(`/focus/sessions/${id}/${action}`));
-};
-export const finish = (id: number, body: { note: string; corrected_minutes: number | null; rest: Rest | null }) => {
-  unlock();
-  return send(() => api.post<State>(`/focus/sessions/${id}/finish`, body));
-};
+export const start = (body: { intention: string; category_id: number | null; minutes: number }) =>
+  send(() => api.post<State>("/focus/start", body));
+export const act = (id: number, action: "pause" | "resume" | "end" | "abandon" | "undo") =>
+  send(() => api.post<State>(`/focus/sessions/${id}/${action}`));
+export const finish = (id: number, body: { note: string; corrected_minutes: number | null; rest: Rest | null }) =>
+  send(() => api.post<State>(`/focus/sessions/${id}/finish`, body));
 export const saveSettings = (settings: Settings) => send(() => api.put<State>("/focus/settings", settings));
 
 /** After a change made elsewhere than through `send` (categories, history). */
@@ -152,12 +131,6 @@ addEventListener("focus", () => void refresh());
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) void refresh();
 });
-// After a reload, the first gesture on the page turns the sound back on.
-const gesture = () => {
-  if (view.state?.session?.state === "running" && !canChime()) unlock();
-};
-addEventListener("pointerdown", gesture);
-addEventListener("keydown", gesture);
 void refresh();
 
 export const useFocus = () =>
