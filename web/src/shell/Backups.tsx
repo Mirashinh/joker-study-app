@@ -6,7 +6,7 @@ import { Button, Dialog, Notice, Panel, RansomTitle } from "../ui";
 interface Archive { name: string; created_at: string; reason: string; size: number }
 interface Status {
   folder: string; local: Archive[]; verified_at: string | null; error: string | null;
-  drive: { state: "ok" | "absent" | "error"; error: string | null; folder: string | null; archives: Archive[] };
+  drive: { state: "ok" | "absent" | "error" | "disabled"; error: string | null; folder: string | null; archives: Archive[] };
 }
 type Source = "local" | "drive";
 
@@ -59,12 +59,12 @@ export function Backups({ onChange }: { onChange: () => void }) {
             <p className="muted">{data.verified_at ? `Restore verified ${when(data.verified_at)}` : "Restore not verified yet"}</p>
             <List archives={data.local} busy={busy} choose={(archive) => setChosen({ archive, source: "local" })} />
           </Panel>
-          <Panel tag="Google Drive" tone={data.drive.state === "ok" ? "paper" : "ink"}>
+          {data.drive.state !== "disabled" && <Panel tag="Google Drive" tone={data.drive.state === "ok" ? "paper" : "ink"}>
             {data.drive.state === "absent" && <p>Google Drive is not installed on this Mac. Install “Google Drive for desktop” and sign in: the copy will then happen by itself.</p>}
             {data.drive.state === "error" && <p>{data.drive.error ?? "The latest backup is not in Google Drive yet."}</p>}
             {data.drive.state === "ok" && <p className="muted">Copied to the Drive folder. The Google Drive icon shows when the upload is done.</p>}
             <List archives={data.drive.archives} busy={busy} choose={(archive) => setChosen({ archive, source: "drive" })} />
-          </Panel>
+          </Panel>}
         </div>
       )}
       <Dialog open={!!chosen} title="Restore?" onClose={() => setChosen(null)}>

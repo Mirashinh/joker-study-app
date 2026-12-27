@@ -21,8 +21,9 @@ def find_google_drive() -> Path | None:
 class Config:
     data_dir: Path = ROOT / "data"
     backup_dir: Path = Path.home() / "Documents" / "Joker Study Backups"
-    find_drive: Callable[[], Path | None] = find_google_drive
+    find_drive: Callable[[], Path | None] | None = find_google_drive
     images: Path | None = None
+    theme_defaults: Path | None = None
 
     @property
     def db_path(self) -> Path:

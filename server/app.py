@@ -3,6 +3,7 @@ import threading
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from secrets import compare_digest
 from typing import Annotated, Callable, Literal
 from urllib.parse import urlsplit
 
@@ -66,10 +67,11 @@ def open_data(cfg: Config, now: Callable[[], datetime], migrations: Path) -> tup
 
 def create_app(cfg: Config, now: Callable[[], datetime] = utc_now, dev_origins: tuple[str, ...] = (),
                migrations: Path = MIGRATIONS, modules_package: str = "server.modules",
-               only: set[str] | None = None, ollama_url: str = OLLAMA) -> FastAPI:
+               only: set[str] | None = None, ollama_url: str = OLLAMA,
+               ai_factory: Callable[[Store], AI] | None = None, desktop_session: str | None = None) -> FastAPI:
     backups, notice = open_data(cfg, now, migrations)
     store, state, stop = backups.store, {"notice": notice}, threading.Event()
-    ai, services = AI(store, ollama_url), {}
+    ai, services = ai_factory(store) if ai_factory else AI(store, ollama_url), {}
     loaded = load_modules(modules_package, lambda id: Context(id, cfg, now, store.lock, ai, backups, services), only)
     backups.holders += [m for m in loaded.modules.values() if hasattr(m, "pause")]
 
@@ -112,7 +114,19 @@ def create_app(cfg: Config, now: Callable[[], datetime] = utc_now, dev_origins: 
         if urlsplit(f"//{host}").hostname not in LOCAL_HOSTS \
                 or (origin and origin != f"http://{host}" and origin not in dev_origins):
             return JSONResponse({"detail": "Access denied."}, 403)
-        return await call_next(request)
+        if not desktop_session:
+            return await call_next(request)
+        token = request.cookies.get("joker_desktop", "")
+        has_cookie = compare_digest(token.encode(), desktop_session.encode())
+        bootstrap = request.method == "GET" and request.url.path == "/"
+        header = request.headers.get("x-joker-desktop-session", "")
+        if not has_cookie and not (bootstrap and compare_digest(header.encode(), desktop_session.encode())):
+            return JSONResponse({"detail": "Open Joker Study from Applications."}, 403)
+        response = await call_next(request)
+        if not has_cookie:
+            response.set_cookie("joker_desktop", desktop_session, httponly=True, samesite="strict")
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
     @app.get("/api/health")
     def health():
@@ -189,21 +203,27 @@ def create_app(cfg: Config, now: Callable[[], datetime] = utc_now, dev_origins: 
 
     # --- theme pictures and videos
 
-    def theme_files() -> list[str]:
-        folder = cfg.theme_dir
-        if not folder.is_dir():
-            return []
-        return sorted(p.name for p in folder.iterdir() if p.is_file() and p.suffix.lower() in IMAGES | VIDEOS)
+    def theme_files() -> dict[str, Path]:
+        def assets(folder: Path | None) -> list[Path]:
+            if not folder or not folder.is_dir():
+                return []
+            return [p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in IMAGES | VIDEOS]
+
+        personal = assets(cfg.theme_dir)
+        overridden = {file.stem for file in personal}
+        bundled = (file for file in assets(cfg.theme_defaults) if file.stem not in overridden)
+        return {file.name: file for file in (*bundled, *personal)}
 
     @app.get("/api/theme")
     def theme():
-        return theme_files()
+        return sorted(theme_files())
 
     @app.get("/theme/{name}")
     def theme_file(name: str):
-        if name not in theme_files():
+        file = theme_files().get(name)
+        if file is None:
             raise HTTPException(404, "File not found.")
-        return FileResponse(cfg.theme_dir / name)
+        return FileResponse(file)
 
     @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
     def unknown(path: str):

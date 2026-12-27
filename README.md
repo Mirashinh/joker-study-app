@@ -17,14 +17,30 @@ A study app that runs entirely on your Mac: a focus timer, spaced-repetition car
 - **Between modules**: suggest cards from a note or a PDF page. Nothing enters a deck until you accept it.
 - **Backups**: automatic, verified, and restorable from the app. A second copy goes to Google Drive if its desktop app is installed.
 
-## Requirements
+## Mac desktop app
+
+Download the personal Apple Silicon build from [Releases](https://github.com/Mirashinh/joker-study-app/releases).
+Open the disk image and drag Joker Study into Applications. The app requires macOS 14 or later and includes
+the server, the Focus clips, and the local chat and search models. Data and backups are stored in
+`~/Library/Application Support/Joker Study`, with Google Drive sync disabled in this edition.
+
+To build the same personal disk image from source on an Apple Silicon Mac, install Python 3.14, Node.js,
+and the Xcode command-line tools, then run:
+
+```bash
+JOKER_PERSONAL_CLIPS=1 desktop/build-macos.sh "$(mktemp -d)" "$PWD/Joker-Study-1.0-Personal-macOS-arm64.dmg"
+```
+
+## Running from source
+
+### Requirements
 
 - macOS (the OCR uses Apple's Vision)
 - Python 3.14 or later
 - Node.js
 - [Ollama](https://ollama.com), only for the AI features
 
-## Start
+### Start
 
 ```bash
 git clone https://github.com/Mirashinh/joker-study-app.git
@@ -43,7 +59,7 @@ ollama pull qwen3-embedding:0.6b
 
 The first model answers questions and suggests cards. The second finds passages by meaning, including French questions about an English course. Any other chat model installed in Ollama also works. Small models make mistakes, especially in maths: check the cited page.
 
-## Your data
+## Data when running from source
 
 Everything stays in `data/`, and backups go to `~/Documents/Joker Study Backups`. Git ignores your data, decks and personal theme files. The two default Focus videos are included in the repository.
 

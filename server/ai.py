@@ -72,7 +72,7 @@ class AI:
             if name is None:
                 continue
             if name not in models:
-                raise AIUnavailable(f"The model {name} is not installed in Ollama.")
+                raise AIUnavailable(f"The local model {name} is unavailable.")
             with self._store.connect() as db:
                 db.execute("INSERT INTO settings VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
                            (f"ai.{key}", name))

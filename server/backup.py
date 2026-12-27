@@ -255,7 +255,7 @@ class Backups:
     # --- Google Drive ---------------------------------------------------
 
     def _drive_folder(self) -> Path | None:
-        root = self.cfg.find_drive()
+        root = self.cfg.find_drive() if self.cfg.find_drive else None
         return root / DRIVE_FOLDER if root else None
 
     def _sync_drive(self):
@@ -368,7 +368,9 @@ class Backups:
         folder, local, verified = self._drive_folder(), listing(self.cfg.backup_dir), self._verified_at()
         remote = listing(folder) if folder else []
         missing = bool(local) and local[0].name not in {a.name for a in remote}
-        state = "absent" if not folder else "error" if self._drive_error or missing else "ok"
+        state = "disabled"
+        if self.cfg.find_drive:
+            state = "absent" if not folder else "error" if self._drive_error or missing else "ok"
         return {
             "folder": str(self.cfg.backup_dir),
             "local": show(local),

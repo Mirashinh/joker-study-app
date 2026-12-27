@@ -9,6 +9,7 @@
 !/theme/break.mp4
 *.apkg
 *.colpkg
+/*.dmg
 .DS_Store
 # Tools
 /.venv/

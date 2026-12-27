@@ -1,7 +1,7 @@
 # Third-party licences
 
-Joker Study app is under the [AGPL-3.0-or-later](LICENSE). It relies on the projects below. None of them is copied
-into this repository: `start.command` installs them from PyPI and npm, each with its own licence text.
+Joker Study app is under the [AGPL-3.0-or-later](LICENSE). When running from source, `start.command` installs
+dependencies from PyPI and npm. The Mac desktop package includes the dependencies it needs to run.
 
 ## Server (Python)
 
@@ -31,7 +31,14 @@ into this repository: `start.command` installs them from PyPI and npm, each with
 Anton, Archivo Black, Abril Fatface, Barlow and Barlow Condensed, packaged by [Fontsource](https://fontsource.org),
 are under the [SIL Open Font License 1.1](https://openfontlicense.org).
 
-## Not included
+## Mac desktop app
 
-AI models are downloaded separately with Ollama and have their own licences. Pictures, videos, decks and documents
-that you add yourself stay under the rights of their owners, and are not covered by this project's licence.
+| Project | Used for | Licence |
+| --- | --- | --- |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/b13735) | Local inference | MIT |
+| [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) | PDF chat | Apache-2.0 |
+| [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF) | Semantic retrieval | Apache-2.0 |
+| [PyInstaller](https://www.pyinstaller.org/) | Python runtime bundling | GPL-2.0-or-later with bootloader exception |
+
+The build script downloads specific versions and verifies the checksums of the model weights and inference engine.
+The Focus clips in the personal edition and any media you add are outside the licence for the app's code and original artwork.
