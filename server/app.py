@@ -18,6 +18,7 @@ from .context import Context, ServiceMissing, call, load_modules
 from .db import MIGRATIONS, DamagedData, Store
 
 IMAGES = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"}
+VIDEOS = {".mp4", ".webm", ".mov"}
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
 TICK_SECONDS = 600
 
@@ -186,22 +187,22 @@ def create_app(cfg: Config, now: Callable[[], datetime] = utc_now, dev_origins: 
         state["notice"] = None
         return {"previous": saved, "restart": bool(loaded.broken)}
 
-    # --- theme images
+    # --- theme pictures and videos
 
-    def theme_images() -> list[str]:
+    def theme_files() -> list[str]:
         folder = cfg.theme_dir
         if not folder.is_dir():
             return []
-        return sorted(p.name for p in folder.iterdir() if p.is_file() and p.suffix.lower() in IMAGES)
+        return sorted(p.name for p in folder.iterdir() if p.is_file() and p.suffix.lower() in IMAGES | VIDEOS)
 
     @app.get("/api/theme")
     def theme():
-        return theme_images()
+        return theme_files()
 
     @app.get("/theme/{name}")
     def theme_file(name: str):
-        if name not in theme_images():
-            raise HTTPException(404, "Image not found.")
+        if name not in theme_files():
+            raise HTTPException(404, "File not found.")
         return FileResponse(cfg.theme_dir / name)
 
     @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])

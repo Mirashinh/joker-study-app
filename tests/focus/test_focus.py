@@ -297,7 +297,7 @@ def test_long_break_follows_the_setting_and_restarts_each_day(focus, clock):
 
 @pytest.mark.parametrize("change", [
     {"focus_minutes": 0}, {"focus_minutes": 241}, {"short_minutes": 0}, {"short_minutes": 61},
-    {"long_minutes": 121}, {"long_every": 1}, {"long_every": 13}, {"focus_minutes": "abc"}, {"scene": "plage"}, {"scene": "youtube"}, {"scene": "clip"}])
+    {"long_minutes": 121}, {"long_every": 1}, {"long_every": 13}, {"focus_minutes": "abc"}, {"scene": "plage"}, {"scene": "youtube"}, {"scene": "movie"}])
 def test_settings_out_of_range_are_refused(focus, change):
     settings = focus.state()["settings"]
     focus.call("PUT", "/settings", {**settings, **change}, 422)
@@ -306,7 +306,7 @@ def test_settings_out_of_range_are_refused(focus, change):
 
 def test_settings_apply_to_the_next_session_only(focus):
     focus.start()
-    settings = {**focus.state()["settings"], "focus_minutes": 25, "scene": "juno", "animation": False}
+    settings = {**focus.state()["settings"], "focus_minutes": 25, "scene": "clip", "animation": False}
     s = focus.call("PUT", "/settings", settings)
     assert s["settings"] == settings and s["session"]["planned_s"] == 3000
     focus.act("abandon")

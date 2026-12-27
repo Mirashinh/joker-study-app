@@ -71,6 +71,15 @@ def test_restore_error_is_readable(client):
     assert r.json()["detail"]
 
 
+def test_theme_serves_a_video_in_parts(client, cfg):
+    """The browser asks for ranges to loop a video smoothly."""
+    cfg.theme_dir.mkdir()
+    (cfg.theme_dir / "study.mp4").write_bytes(b"0123456789")
+    assert client.get("/api/theme").json() == ["study.mp4"]
+    r = client.get("/theme/study.mp4", headers={"Range": "bytes=2-5"})
+    assert (r.status_code, r.content, r.headers["content-type"]) == (206, b"2345", "video/mp4")
+
+
 def test_theme_lists_images_and_blocks_escape(client, cfg):
     cfg.theme_dir.mkdir()
     (cfg.theme_dir / "cafe.jpg").write_bytes(b"img")

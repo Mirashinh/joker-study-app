@@ -5,6 +5,13 @@
 @container (max-aspect-ratio: 8 / 5) { .study-svg { height: 80%; mask: linear-gradient(transparent, #000 22%); } }
 @container (max-aspect-ratio: 13 / 10) { .study-svg { height: 64%; } }
 @container (max-aspect-ratio: 1 / 1) { .study-svg { height: 56%; } }
+/* The video sits on the right and melts into the dark, so that both the timer and the scene stay visible. */
+.study-clip { position: absolute; right: -5%; bottom: 0; width: 82%; height: auto; max-height: 100%; object-fit: cover;
+  mask: linear-gradient(90deg, transparent, #000 24%), linear-gradient(transparent, #000 20%); mask-composite: intersect; transition: filter .8s; }
+.study.clip .study-veil, .study.clip.over .study-veil { background: linear-gradient(97deg, rgb(11 11 13 / .9) 0 22%, transparent 48%); }
+.study.clip.over .study-clip { filter: sepia(.7) saturate(3.2) hue-rotate(-38deg); }
+.study.clip.pause .study-clip { filter: saturate(.55) brightness(.85); }
+.study.clip.over .tag { background: var(--red); }
 .study-veil { position: absolute; inset: 0; z-index: -1; background: linear-gradient(97deg, rgb(11 11 13 / .94) 0 30%, rgb(11 11 13 / .5) 44%, transparent 56%); }
 .study.over .study-veil { background: linear-gradient(97deg, rgb(74 34 12 / .95) 0 30%, rgb(74 34 12 / .5) 44%, transparent 56%); }
 .study .tag { background: var(--red); }
