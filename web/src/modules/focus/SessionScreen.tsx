@@ -69,7 +69,7 @@ function Aim({ session: s }: { session: Session }) {
 
 /** Fixed width per character: digits do not shift from one second to the next. */
 const Clock = ({ text }: { text: string }) => (
-  <div className={`focus-clock ${text.length > 6 ? "long" : text.length > 5 ? "plus" : ""}`} role="timer" aria-label={text}>
+  <div className={`focus-clock ${text.length > 6 ? "long" : text.length > 5 ? "signed" : ""}`} role="timer" aria-label={text}>
     {[...text].map((c, i) => <span key={i} aria-hidden className={/\d/.test(c) ? "" : "thin"}>{c}</span>)}
   </div>
 );

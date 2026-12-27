@@ -11,20 +11,23 @@ export const SCENE_SOURCES: { id: SceneSource; label: string; note: string }[] =
   { id: "dessin", label: "Milo at the café", note: "Animated scene, looping until the session ends." },
   { id: "juno", label: "Juno in the attic", note: "Animated scene, looping until the session ends." },
   { id: "illustration", label: "Your picture", note: "The image named cafe in the theme folder, still." },
-  { id: "clip", label: "Your video", note: "The video named study in the theme folder, looping without sound. Without it, Milo stays." },
+  { id: "clip", label: "Your video", note: "The video named study in the theme folder, looping without sound, and the one named break during breaks. Without study, Milo stays." },
 ];
+
+const video = (file?: string) => (file && /\.(mp4|webm|mov)$/i.test(file) ? file : undefined);
 
 /** Session scene. The text sits on the left, the character on the right. */
 export function StudyScene({ mood, source = "dessin", still = false, className = "", children }:
   { mood: Mood; source?: SceneSource; still?: boolean; className?: string; children: ReactNode }) {
-  const file = useThemeImage("study");
-  const clip = source === "clip" && file && /\.(mp4|webm|mov)$/i.test(file) ? file : undefined;
+  const study = video(useThemeImage("study")), rest = video(useThemeImage("break"));
+  const resting = mood === "pause" && !!rest;
+  const clip = source === "clip" && study ? (resting ? rest : study) : undefined;
   const cls = `${className} ${still ? "still" : ""}`;
 
   if (source === "illustration") return <Scene image="cafe" mood={mood} focus="70% 30%" className={cls}>{children}</Scene>;
   return (
-    <div className={`study ${clip ? "clip" : source === "juno" ? "juno" : "dessin"} ${mood} ${cls}`}>
-      <div className="study-frame">{clip ? <Clip src={clip} still={still} /> : source === "juno" ? <StudyDrawing mood={mood} /> : <StudyCafe mood={mood} />}</div>
+    <div className={`study ${clip ? (resting ? "clip rest" : "clip") : source === "juno" ? "juno" : "dessin"} ${mood} ${cls}`}>
+      <div className="study-frame">{clip ? <Clip key={clip} src={clip} still={still} /> : source === "juno" ? <StudyDrawing mood={mood} /> : <StudyCafe mood={mood} />}</div>
       <div className="study-veil" />
       {children}
     </div>

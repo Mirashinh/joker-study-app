@@ -11,6 +11,8 @@
 .study.clip.over .study-clip { filter: sepia(.55) saturate(2.4) hue-rotate(-32deg); }
 .study.clip.pause .study-clip { filter: saturate(.7) brightness(.9); }
 .study.clip.over .tag { background: var(--red); }
+/* Break video: its own colours, centred. */
+.study.clip.rest .study-clip { object-position: 50% 50%; filter: none; }
 .study-veil { position: absolute; inset: 0; z-index: -1; background: linear-gradient(97deg, rgb(11 11 13 / .94) 0 30%, rgb(11 11 13 / .5) 44%, transparent 56%); }
 .study.over .study-veil { background: linear-gradient(97deg, rgb(74 34 12 / .95) 0 30%, rgb(74 34 12 / .5) 44%, transparent 56%); }
 .study .tag { background: var(--red); }

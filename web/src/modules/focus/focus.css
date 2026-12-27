@@ -6,7 +6,7 @@
 .focus-chip { display: inline-flex; align-items: center; gap: .45rem; font: italic 600 1.1rem/1.2 var(--label); }
 .focus-chip i { width: .8rem; height: .8rem; flex: none; box-shadow: 0 0 0 2px #fff; }
 .focus-clock { font: 400 clamp(6rem, 15vw, 11rem)/.95 var(--display); align-self: center; padding: 1.5rem 0; text-shadow: 6px 6px 0 var(--red); white-space: nowrap; }
-.focus-clock.plus { font-size: clamp(5.6rem, 12.5vw, 9.5rem); }
+.focus-clock.signed { font-size: clamp(5.6rem, 12.5vw, 9.5rem); }
 .focus-clock.long { font-size: clamp(4.3rem, 9.5vw, 7.2rem); }
 .focus-clock span { display: inline-block; width: .5em; text-align: center; }
 .focus-clock .thin { width: .25em; }
@@ -74,7 +74,7 @@
 
 @media (max-width: 620px) {
   .focus-scene { padding: 1.1rem .9rem 1.4rem; }
-  .focus-clock, .focus-clock.plus { font-size: min(6.4rem, 29vw); }
+  .focus-clock, .focus-clock.signed { font-size: min(6.4rem, 29vw); }
   .focus-clock { align-self: start; }
   .focus-ready { align-content: start; gap: .9rem; }
   .focus-clock.long { font-size: min(4.6rem, 21vw); }

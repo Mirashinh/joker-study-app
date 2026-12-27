@@ -10,4 +10,5 @@ This folder stays on your computer: Git only tracks this file. Add an image with
 | `focus` | Portrait during focus |
 | `overtime` | Portrait during overtime |
 | `study` | Video for the Focus scene (mp4, webm or mov), looping without sound |
+| `break` | Video for breaks, used with `study` |
 | `mascot` | Portrait during breaks, and in the chat |
