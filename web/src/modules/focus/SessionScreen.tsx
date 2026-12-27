@@ -122,7 +122,7 @@ function Ready({ state }: { state: State }) {
   };
   return (
     <div className="focus-ready">
-      <RansomTitle text="Time to work" size="clamp(2rem, 4vw, 3.4rem)" />
+      <RansomTitle text="Time to work" size="clamp(1.6rem, 2.9vw, 2.6rem)" />
       <Panel className="focus-form">
         <form onSubmit={go}>
           <Field label="Goal (optional)">

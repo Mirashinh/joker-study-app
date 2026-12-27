@@ -8,6 +8,8 @@
 .mock .aim { font: italic 700 1.7rem/1.15 var(--label); }
 .mock .low { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem; }
 .mock .who { display: flex; align-items: center; gap: 1.2rem; }
+.mock.clip .who { display: none; }
+.mock.clip .clock { align-self: end; font-size: clamp(4.4rem, 9.5vw, 8rem); }
 .moods { display: flex; flex-wrap: wrap; gap: 1rem; }
 .home { min-height: 100%; }
 .home .menu { background: rgb(11 11 13 / .88); padding: .5rem; width: min(100%, 38rem); }
