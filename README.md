@@ -47,7 +47,7 @@ The first model answers questions and suggests cards. The second finds passages 
 
 Everything stays in `data/`, and backups go to `~/Documents/Joker Study Backups`. Git ignores your data, your decks and your pictures.
 
-To use your own pictures, see [theme/README.md](theme/README.md).
+To use your own pictures or videos, see [theme/README.md](theme/README.md).
 
 ## Development
 
