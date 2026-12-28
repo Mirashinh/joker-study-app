@@ -19,7 +19,7 @@ A study app that runs entirely on your Mac: a focus timer, spaced-repetition car
 
 ## Mac desktop app
 
-Download the personal Apple Silicon build from [Releases](https://github.com/Mirashinh/joker-study-app/releases).
+[Download Joker Study for Apple Silicon](https://github.com/Mirashinh/joker-study-app/releases/latest/download/Joker-Study-macOS-arm64.dmg).
 Open the disk image and drag Joker Study into Applications. The app requires macOS 14 or later and includes
 the server, the Persona theme, and the local chat and search models. Data and backups are stored in
 `~/Library/Application Support/Joker Study`, with Google Drive sync disabled in this edition.
@@ -28,7 +28,7 @@ To build the same personal disk image from source on an Apple Silicon Mac, insta
 and the Xcode command-line tools, then run:
 
 ```bash
-JOKER_PERSONAL_CLIPS=1 desktop/build-macos.sh "$(mktemp -d)" "$PWD/Joker-Study-1.0.1-Personal-macOS-arm64.dmg"
+JOKER_PERSONAL_CLIPS=1 desktop/build-macos.sh "$(mktemp -d)" "$PWD/Joker-Study-macOS-arm64.dmg"
 ```
 
 ## Running from source
