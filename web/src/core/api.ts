@@ -1,3 +1,5 @@
+import { localFetch } from "./session";
+
 /** Error whose message is readable and can be shown as is. */
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -8,7 +10,7 @@ export class ApiError extends Error {
 async function request(path: string, init?: RequestInit): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, init);
+    res = await localFetch(`/api${path}`, init);
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
     throw new ApiError("The app is not responding. Check that the launch window is open.", 0);

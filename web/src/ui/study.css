@@ -49,51 +49,6 @@
 .study-svg.pause .frame { stroke: #352c55; }
 .study-svg.pause .pip-eyes { opacity: 0; }
 .study-svg.pause .pip-shut { opacity: 1; }
-.cafe .wall { fill: #c8101e; }
-.cafe .slab { fill: #a00a16; transition: fill .8s; }
-.cafe .tiles { fill: #fff; }
-.cafe .frame-fill { fill: #0b0b0d; }
-.cafe .frame { stroke: #0b0b0d; stroke-width: 20; }
-.cafe .sill { fill: #fff; }
-.cafe .sky { fill: #4a0a12; transition: fill .8s; }
-.cafe .hill { fill: #0b0b0d; }
-.cafe .stars { fill: #fff; }
-.cafe .rain path { stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: .65; }
-.cafe .stripe { fill: #fff; stroke: #0b0b0d; stroke-width: 5; }
-.cafe .stripe.alt { fill: #0b0b0d; }
-.cafe .board { fill: #0b0b0d; stroke: #fff; stroke-width: 7; }
-.cafe .chalk path { stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 34 12; }
-.cafe .neon path { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-.cafe .cone { fill: #fff; opacity: .17; }
-.cafe .globe { fill: #fff; stroke: #0b0b0d; stroke-width: 6; }
-.cafe .shade-cast { fill: #0b0b0d; opacity: .8; }
-.cafe .table { fill: #fff; }
-.cafe .table-front { fill: #c8101e; transition: fill .8s; }
-.cafe :is(.coat, .coat-sleeve) { fill: #3f5fa8; }
-.cafe .coat-sleeve { stroke: #2c4582; stroke-width: 5; }
-.cafe .lapel { stroke: #2c4582; stroke-width: 22; stroke-linecap: round; }
-.cafe .scarf { fill: #e2a52e; }
-.cafe .scarf-line { stroke: #b57d17; stroke-width: 5; }
-.cafe .phones { fill: #4fb3a5; }
-.cafe .phones-band { stroke: #e9e2ff; stroke-width: 12; fill: none; }
-.cafe .curls { fill: #7a4326; }
-.cafe .curl-line { stroke: #a4623b; stroke-width: 6; fill: none; stroke-linecap: round; }
-.cafe .cover { fill: #4fb3a5; }
-.cafe.over .wall { fill: #f4f4f4; }
-.cafe.over .slab { fill: #c8101e; }
-.cafe.over .sky { fill: #c8101e; }
-.cafe.over :is(.frame-fill, .frame) { fill: #0b0b0d; }
-.cafe.over .frame { stroke: #0b0b0d; }
-.cafe.over .neon path { stroke: #c8101e; }
-.cafe.over .cone { opacity: 0; }
-.cafe.over .sill { fill: #0b0b0d; }
-.cafe.pause .wall { fill: #24242b; }
-.cafe.pause .slab { fill: #17171c; }
-.cafe.pause .sky { fill: #8f0a14; }
-.cafe.pause .frame { stroke: #0b0b0d; }
-.cafe.pause .neon path { stroke: #ff3341; }
-.study.dessin.over .tag { background: var(--red); }
-.study.dessin.over .study-veil { background: linear-gradient(97deg, rgb(11 11 13 / .96) 0 30%, rgb(11 11 13 / .55) 44%, transparent 56%); }
 .pip-alone { width: 74%; height: 74%; }
 .pip-alone .pip-shut { opacity: 0; }
 
@@ -107,9 +62,6 @@
   .study-svg .stars circle:nth-child(2n) { animation-delay: -2s; }
   .study-svg .body { transform-origin: 1120px 700px; animation: sd-breathe 4.5s ease-in-out infinite alternate; }
   .study-svg.pause .head { transform-origin: 1126px 470px; animation: sd-sway 6s ease-in-out infinite alternate; }
-  .cafe .rain { animation: sd-rain 1.2s linear infinite; }
-  .cafe .neon { animation: sd-neon 7s linear infinite; }
-  .cafe .lamp { transform-origin: 1130px 0; animation: sd-sway 7s ease-in-out infinite alternate; }
   .cafe.focus .head { transform-origin: 1128px 470px; animation: sd-nod 5s ease-in-out infinite alternate; }
   .study-svg.focus .hand { animation: sd-write 9s linear infinite; }
   .study-svg.focus .ink-lines path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sd-line 27s linear infinite; }
@@ -125,9 +77,6 @@
   .still .study-svg .ink-lines path { stroke-dashoffset: 0 !important; }
 }
 @keyframes sd-twinkle { to { opacity: .25; } }
-@keyframes sd-rain { to { transform: translate(-45px, 330px); } }
-@keyframes sd-neon { 0%, 91%, 94%, 97%, 100% { opacity: 1; } 92.5%, 95.5% { opacity: .25; } }
-@keyframes sd-nod { from { transform: rotate(-1.5deg); } to { transform: rotate(2deg) translateY(3px); } }
 @keyframes sd-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
 @keyframes sd-breathe { to { transform: scale(1.004, 1.009); } }
 @keyframes sd-breathe2 { to { transform: translateY(-5px); } }

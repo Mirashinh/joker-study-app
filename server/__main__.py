@@ -1,10 +1,9 @@
-"""Start Joker Study app: python -m server [--no-browser]"""
-import json
+"""Start Joker Study app: python -m server [--no-browser]."""
+
 import os
 import socket
 import sys
 import threading
-import urllib.request
 import webbrowser
 
 import uvicorn
@@ -12,44 +11,41 @@ import uvicorn
 from .app import create_app
 from .config import from_env
 from .db import MigrationError
-
-CFG, PORT, ONLY = from_env()
-URL = f"http://127.0.0.1:{PORT}"
-
-
-def already_running() -> bool:
-    try:
-        with urllib.request.urlopen(f"{URL}/api/health", timeout=2) as r:
-            return json.load(r).get("app") == "joker-study"
-    except (OSError, ValueError):
-        return False
+from .local import LocalSession, lock_data, private_directory
 
 
 def main() -> int:
-    show = "--no-browser" not in sys.argv
-    sock = socket.socket()
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    os.umask(0o077)
+    cfg, preferred_port, only = from_env()
+    dev_port = int(os.environ["JOKER_DEV"]) if "JOKER_DEV" in os.environ else None
     try:
-        sock.bind(("127.0.0.1", PORT))
-    except OSError:
-        if already_running():
-            print("Joker Study app is already open.")
-            if show:
-                webbrowser.open(URL)
-            return 0
-        print(f"Port {PORT} is used by another program. Close it, then start the app again.")
+        with lock_data(cfg.data_dir), socket.socket() as listener:
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            private_directory(cfg.backup_dir)
+            try:
+                listener.bind(("127.0.0.1", preferred_port))
+            except OSError:
+                if dev_port:
+                    raise
+                listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            port = listener.getsockname()[1]
+            session = LocalSession(port, cfg.data_dir, dev_port)
+            app = create_app(cfg, only=only, local_session=session)
+            url = session.launch_url(dev_port or port)
+            if "--no-browser" in sys.argv:
+                print(f"Open this private Joker Study link: {url}", flush=True)
+            else:
+                launch = threading.Timer(1, webbrowser.open, args=[url])
+                launch.daemon = True
+                launch.start()
+            server = uvicorn.Server(uvicorn.Config(
+                app, log_level="warning", access_log=False, proxy_headers=False,
+            ))
+            server.run(sockets=[listener])
+    except (MigrationError, OSError, RuntimeError) as error:
+        print(str(error), file=sys.stderr)
         return 1
-    dev_port = os.environ.get("JOKER_DEV")
-    dev = (f"http://localhost:{dev_port}", f"http://127.0.0.1:{dev_port}") if dev_port else ()
-    try:
-        app = create_app(CFG, dev_origins=dev, only=ONLY)
-    except MigrationError as e:
-        print(f"Could not open your data: {e}\nNothing was changed.")
-        return 1
-    if show:
-        threading.Timer(1, webbrowser.open, [URL]).start()
-    print(f"Joker Study app: {URL}\nKeep this window open. Press Ctrl+C to stop.")
-    uvicorn.Server(uvicorn.Config(app, log_level="warning")).run(sockets=[sock])
     return 0
 
 

@@ -3,6 +3,7 @@ import sqlite3
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -302,6 +303,22 @@ def test_settings_out_of_range_are_refused(focus, change):
     settings = focus.state()["settings"]
     focus.call("PUT", "/settings", {**settings, **change}, 422)
     assert focus.state()["settings"] == settings
+
+
+def test_retired_scene_upgrades_to_videos_without_changing_other_settings(cfg, clock):
+    migrations = Path(__file__).resolve().parents[2] / "server" / "modules" / "focus" / "migrations"
+    path = cfg.data_dir / "modules" / "focus" / "focus.db"
+    path.parent.mkdir(parents=True)
+    with sqlite3.connect(path) as db:
+        for previous in sorted(migrations.glob("00[12]_*.sql")):
+            db.executescript(previous.read_text())
+        db.execute("UPDATE settings SET scene = 'dessin', focus_minutes = 25, animation = 0")
+        db.execute("PRAGMA user_version = 2")
+
+    focus = Focus(cfg, clock)
+    settings = focus.state()["settings"]
+    assert (settings["scene"], settings["focus_minutes"], settings["animation"]) == ("clip", 25, False)
+    focus.call("PUT", "/settings", {**settings, "scene": "dessin"}, 422)
 
 
 def test_settings_apply_to_the_next_session_only(focus):

@@ -3,7 +3,6 @@ import threading
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from secrets import compare_digest
 from typing import Annotated, Callable, Literal
 from urllib.parse import urlsplit
 
@@ -17,6 +16,7 @@ from .backup import BackupError, Backups
 from .config import ROOT, Config
 from .context import Context, ServiceMissing, call, load_modules
 from .db import MIGRATIONS, DamagedData, Store
+from .local import LocalSession
 
 IMAGES = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"}
 VIDEOS = {".mp4", ".webm", ".mov"}
@@ -65,10 +65,10 @@ def open_data(cfg: Config, now: Callable[[], datetime], migrations: Path) -> tup
     return Backups(cfg, store, now), notice
 
 
-def create_app(cfg: Config, now: Callable[[], datetime] = utc_now, dev_origins: tuple[str, ...] = (),
-               migrations: Path = MIGRATIONS, modules_package: str = "server.modules",
-               only: set[str] | None = None, ollama_url: str = OLLAMA,
-               ai_factory: Callable[[Store], AI] | None = None, desktop_session: str | None = None) -> FastAPI:
+def create_app(cfg: Config, now: Callable[[], datetime] = utc_now, migrations: Path = MIGRATIONS,
+               modules_package: str = "server.modules", only: set[str] | None = None,
+               ollama_url: str = OLLAMA, ai_factory: Callable[[Store], AI] | None = None,
+               local_session: LocalSession | None = None) -> FastAPI:
     backups, notice = open_data(cfg, now, migrations)
     store, state, stop = backups.store, {"notice": notice}, threading.Event()
     ai, services = ai_factory(store) if ai_factory else AI(store, ollama_url), {}
@@ -108,24 +108,22 @@ def create_app(cfg: Config, now: Callable[[], datetime] = utc_now, dev_origins: 
 
     @app.middleware("http")
     async def only_this_app(request: Request, call_next):
-        """Reject other sites open in the browser (foreign origin or host name)."""
         host = request.headers.get("host", "")
         origin = request.headers.get("origin")
-        if urlsplit(f"//{host}").hostname not in LOCAL_HOSTS \
-                or (origin and origin != f"http://{host}" and origin not in dev_origins):
-            return JSONResponse({"detail": "Access denied."}, 403)
-        if not desktop_session:
-            return await call_next(request)
-        token = request.cookies.get("joker_desktop", "")
-        has_cookie = compare_digest(token.encode(), desktop_session.encode())
-        bootstrap = request.method == "GET" and request.url.path == "/"
-        header = request.headers.get("x-joker-desktop-session", "")
-        if not has_cookie and not (bootstrap and compare_digest(header.encode(), desktop_session.encode())):
-            return JSONResponse({"detail": "Open Joker Study from Applications."}, 403)
+        path = request.url.path
+        private = path in {"/api", "/theme"} or path.startswith(("/api/", "/theme/"))
+        headers = {"Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY",
+                   "X-Content-Type-Options": "nosniff"}
+        if private:
+            headers.update({"Cache-Control": "no-store", "Cross-Origin-Resource-Policy": "same-origin"})
+        local = host in local_session.hosts if local_session else urlsplit(f"//{host}").hostname in LOCAL_HOSTS
+        if not local or (origin and origin != f"http://{host}"):
+            return JSONResponse({"detail": "Access denied."}, 403, headers)
+        if private and local_session and not local_session.allows(request):
+            return JSONResponse({"detail": "Open Joker Study with its launcher to start a private session."},
+                                403, headers)
         response = await call_next(request)
-        if not has_cookie:
-            response.set_cookie("joker_desktop", desktop_session, httponly=True, samesite="strict")
-            response.headers["Cache-Control"] = "no-store"
+        response.headers.update(headers)
         return response
 
     @app.get("/api/health")

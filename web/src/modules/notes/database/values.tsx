@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../../core/session";
 import { useState } from "react";
 import { type Anchor, type Item, MenuList, Popup } from "../popup";
 import { uploadFile } from "../store";
@@ -14,7 +15,7 @@ export function Value({ row, property: p }: { row: Row; property: Property }) {
   if (v === undefined) return null;
   if (p.type === "select" || p.type === "status") return <Tag option={optionsOf(p).find((o) => o.id === v)!} />;
   if (p.type === "multi_select") return <>{(v as string[]).map((id) => <Tag key={id} option={optionsOf(p).find((o) => o.id === id)!} />)}</>;
-  if (p.type === "files") return <>{(v as FileValue[]).map((f) => <a key={f.url} className="notes-filelink" href={f.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{f.name}</a>)}</>;
+  if (p.type === "files") return <>{(v as FileValue[]).map((f) => <a key={f.url} className="notes-filelink" href={mediaUrl(f.url)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{f.name}</a>)}</>;
   if (p.type === "url" || p.type === "email" || p.type === "phone") {
     const text = String(v);
     const href = p.type === "email" ? `mailto:${text}` : p.type === "phone" ? `tel:${text}` : /^https?:/i.test(text) ? text : `https://${text}`;
@@ -155,7 +156,7 @@ function FilesForm({ value, onSave }: EditorProps) {
   };
   return (
     <div className="notes-form">
-      {files.map((f, i) => <div key={`${f.url}${i}`} className="notes-fileitem"><a href={f.url} target="_blank" rel="noreferrer">{f.name}</a><button type="button" aria-label={`Remove ${f.name}`} onClick={() => save(files.filter((_, n) => n !== i))}>✕</button></div>)}
+      {files.map((f, i) => <div key={`${f.url}${i}`} className="notes-fileitem"><a href={mediaUrl(f.url)} target="_blank" rel="noreferrer">{f.name}</a><button type="button" aria-label={`Remove ${f.name}`} onClick={() => save(files.filter((_, n) => n !== i))}>✕</button></div>)}
       {error && <p className="notes-error" role="alert">{error}</p>}
       <div className="notes-popup-foot"><label className="notes-file">Add a file<input type="file" multiple data-first onChange={(e) => add(e.target.files)} /></label></div>
     </div>

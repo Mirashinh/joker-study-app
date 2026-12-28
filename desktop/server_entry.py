@@ -11,14 +11,16 @@ import uvicorn
 from server.app import create_app
 from server.config import Config
 from server.desktop_ai import BundledAI
+from server.local import LocalSession, lock_data, private_directory
 
 
 def main() -> None:
     support = Path(os.environ["JOKER_DESKTOP_SUPPORT"])
-    session = os.environ.pop("JOKER_DESKTOP_SESSION")
     resources = Path(os.environ["JOKER_DESKTOP_RESOURCES"])
     theme = support / "Theme"
-    theme.mkdir(mode=0o700, parents=True, exist_ok=True)
+    private_directory(support)
+    private_directory(theme)
+    private_directory(support / "Backups")
     cfg = Config(support / "Data", support / "Backups", None, theme, resources / "Theme")
     model = None
 
@@ -27,13 +29,18 @@ def main() -> None:
         model = BundledAI(store, resources)
         return model
 
-    with socket.socket() as listener:
+    with lock_data(cfg.data_dir), socket.socket() as listener:
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             listener.bind(("127.0.0.1", int(os.environ["JOKER_DESKTOP_PORT"])))
         except OSError:
             listener.bind(("127.0.0.1", 0))
-        app = create_app(cfg, desktop_session=session, ai_factory=make_ai)
-        server = uvicorn.Server(uvicorn.Config(app, log_level="warning", access_log=False))
+        port = listener.getsockname()[1]
+        session = LocalSession(port, cfg.data_dir)
+        app = create_app(cfg, local_session=session, ai_factory=make_ai)
+        server = uvicorn.Server(uvicorn.Config(
+            app, log_level="warning", access_log=False, proxy_headers=False,
+        ))
 
         def watch_parent():
             # EOF also arrives if the Mac shell is killed.
@@ -42,7 +49,7 @@ def main() -> None:
 
         threading.Thread(target=watch_parent, daemon=True).start()
         listener.listen()
-        print(f"JOKER_PORT={listener.getsockname()[1]}", flush=True)
+        print(f"JOKER_URL={session.launch_url(port)}", flush=True)
         try:
             server.run(sockets=[listener])
         finally:

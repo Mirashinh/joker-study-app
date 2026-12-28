@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../core/session";
 import { type DragEvent, useEffect, useState } from "react";
 import { api } from "../../core/api";
 import { navigate } from "../../core/router";
@@ -118,7 +119,7 @@ function Cover({ doc }: { doc: Doc }) {
   const [missing, setMissing] = useState(false);
   return (
     <span className="library-cover">
-      {missing ? <b aria-hidden>PDF</b> : <img src={`/api/library/documents/${doc.id}/cover?v=${doc.sha.slice(0, 8)}`} alt="" loading="lazy" draggable={false} onError={() => setMissing(true)} />}
+      {missing ? <b aria-hidden>PDF</b> : <img src={mediaUrl(`/api/library/documents/${doc.id}/cover?v=${doc.sha.slice(0, 8)}`)} alt="" loading="lazy" draggable={false} onError={() => setMissing(true)} />}
     </span>
   );
 }

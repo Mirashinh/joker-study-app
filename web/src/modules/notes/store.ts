@@ -1,3 +1,4 @@
+import { profileKey } from "../../core/session";
 import { useEffect, useSyncExternalStore } from "react";
 import { api, type ApiError } from "../../core/api";
 import { navigate } from "../../core/router";
@@ -24,11 +25,11 @@ const useShared = <T,>(s: Shared<T>) => useSyncExternalStore(s.subscribe, s.get)
 // --- tabs
 
 const TAB = Math.random().toString(36).slice(2, 10);
-const lockName = (tab: string) => `joker-notes-onglet-${tab}`;
+const lockName = (tab: string) => profileKey(`joker-notes-onglet-${tab}`);
 void navigator.locks?.request(lockName(TAB), () => new Promise(() => {}));
 
 type News = { kind: "tree" } | { kind: "page"; id: number; rev: number } | { kind: "database"; id: number };
-const channel = new BroadcastChannel("joker-notes");
+const channel = new BroadcastChannel(profileKey("joker-notes"));
 const news = new Set<(n: News) => void>();
 channel.onmessage = (e: MessageEvent<News>) => {
   if (e.data.kind === "tree") void loadTree();
@@ -178,7 +179,7 @@ export async function uploadFile(file: File) {
 
 // --- local copies of unsaved text
 
-const PREFIX = "joker-notes-copie:";
+const PREFIX = profileKey("joker-notes-copie:");
 const draftKey = (page: number, tab: string) => `${PREFIX}${page}:${tab}`;
 
 function writeDraft(draft: Draft): boolean {

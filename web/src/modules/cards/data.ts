@@ -1,3 +1,4 @@
+import { mediaUrl as sessionMediaUrl, profileKey } from "../../core/session";
 import { useSyncExternalStore } from "react";
 import { api } from "../../core/api";
 import type { CardSource } from "../../core/cards";
@@ -40,7 +41,7 @@ export const LABELS: Partial<Record<Kind, string>> = {
 export const typeLabel = (t: NoteType) => LABELS[t.kind] ?? t.name;
 export const FLAGS = ["None", "Red", "Orange", "Green", "Blue", "Pink", "Turquoise", "Purple"];
 
-export const mediaUrl = (name: string) => `/api/cards/media/${encodeURIComponent(name)}`;
+export const mediaUrl = (name: string) => sessionMediaUrl(`/api/cards/media/${encodeURIComponent(name)}`);
 export async function uploadImage(file: File): Promise<string> {
   const form = new FormData();
   form.append("file", file);
@@ -61,6 +62,6 @@ export const useInbox = () => useSyncExternalStore((fn) => (listeners.add(fn), (
 
 /** Remember a small screen choice (last deck, last type). */
 export const remember = {
-  get: (key: string) => { try { return localStorage.getItem(`cards.${key}`); } catch { return null; } },
-  set: (key: string, value: string | number) => { try { localStorage.setItem(`cards.${key}`, String(value)); } catch { /* no memory, no harm */ } },
+  get: (key: string) => { try { return localStorage.getItem(profileKey(`cards.${key}`)); } catch { return null; } },
+  set: (key: string, value: string | number) => { try { localStorage.setItem(profileKey(`cards.${key}`), String(value)); } catch { /* no memory, no harm */ } },
 };

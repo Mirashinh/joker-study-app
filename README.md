@@ -10,12 +10,12 @@ A study app that runs entirely on your Mac: a focus timer, spaced-repetition car
 
 ## What it does
 
-- **Focus**: 50/10 sessions with adjustable durations, pauses, overtime, end notes, categories and simple statistics. Silent video loops of Joker and Morgana play by default during study and breaks. Milo and Juno the fox are also available in Focus settings.
+- **Focus**: 50/10 sessions with adjustable durations, pauses, overtime, end notes, categories and simple statistics. Silent video loops of Joker and Morgana play by default during study and breaks. Juno the fox is also available in Focus settings.
 - **Cards**: decks, FSRS scheduling, cloze and image occlusion, filtered decks, search, and `.apkg` import and export. It runs on the real [Anki](https://apps.ankiweb.net) engine.
 - **Library**: drop in PDFs or whole folders, read, highlight, and search. Scanned pages are read with Apple's offline OCR. Ask questions in English or French: answers cite passages, and a click opens the right page.
 - **Notes**: block editor with a `/` menu, nested pages, links and backlinks, equations, history, Markdown import, and databases with table, board, calendar, gallery, list and timeline views.
 - **Between modules**: suggest cards from a note or a PDF page. Nothing enters a deck until you accept it.
-- **Backups**: automatic, verified, and restorable from the app. A second copy goes to Google Drive if its desktop app is installed.
+- **Backups**: automatic, local, verified, and restorable from the app.
 
 ## Mac desktop app
 
@@ -48,7 +48,9 @@ cd joker-study-app
 ./start.command
 ```
 
-You can also double-click `start.command`. The first launch installs what it needs, then the app opens at <http://127.0.0.1:5055>. It only accepts connections from your own computer.
+You can also double-click `start.command`. The first launch installs what it needs and opens a private
+browser session. To share Joker Study with a friend, give them the app or source so they can run it under
+their own macOS account. Each account has its own data and backups.
 
 ### Local AI (optional)
 
@@ -61,9 +63,14 @@ The first model answers questions and suggests cards. The second finds passages 
 
 ## Data when running from source
 
-Everything stays in `data/`, and backups go to `~/Documents/Joker Study Backups`. Git ignores your data, decks and personal theme files. The default Persona pictures and Focus videos are included in the repository.
+New installations store data and backups in `~/Library/Application Support/Joker Study`. An existing
+checkout's `data/` and local backups in `~/Documents/Joker Study Backups` are still used by its owner.
+Automatic backups stay local. The app serves data only to the session opened by the launcher. Browser
+drafts and preferences are scoped to that installation. Existing saved notes are still in the database.
+Browser drafts left unsaved by an earlier version are no longer restored automatically.
 
-To use your own pictures or videos, see [theme/README.md](theme/README.md).
+Put your own pictures or videos in `~/Library/Application Support/Joker Study/Theme`. The default Persona
+pictures and Focus videos are included in the repository.
 
 ## Development
 
@@ -95,7 +102,7 @@ License, version 3 or later. It comes without any warranty. See [LICENSE](LICENS
 In short: you may use, change and share it, including commercially. If you distribute it, or let people use a modified
 version over a network, you must give them its source code under the same licence.
 
-The licence covers the code and the original artwork (Milo, Juno, Pip and their scenes). The libraries and fonts have
+The licence covers the code and the original artwork (Juno, Pip and their scenes). The libraries and fonts have
 their own licences, listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 This is an independent project. It is not affiliated with or endorsed by Anki, Obsidian, Ollama, Apple or Google, whose

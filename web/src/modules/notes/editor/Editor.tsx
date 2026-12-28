@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../../core/session";
 import { en } from "@blocknote/core/locales";
 import { SideMenuExtension, SourceBlockWithPreviewExtension, SuggestionMenu } from "@blocknote/core/extensions";
 import { BlockNoteView } from "@blocknote/mantine";
@@ -58,6 +59,7 @@ export default function Editor(props: EditorProps) {
       const { url, name } = await uploadFile(file);
       return { props: { url, name } };
     },
+    resolveFileUrl: async (url) => mediaUrl(url),
     tables: { splitCells: true, cellBackgroundColor: true, cellTextColor: true, headers: true },
     tabBehavior: "prefer-indent",
     links: {
@@ -65,7 +67,7 @@ export default function Editor(props: EditorProps) {
         const href = (e.target as Element).closest("a")?.getAttribute("href") ?? "";
         const inside = /#(\/notes\/\d+.*)$/.exec(href);
         if (inside && (href.startsWith("#") || href.startsWith(location.origin))) navigate(inside[1]!);
-        else if (/^(https?|mailto|tel|obsidian|zotero):|^\/api\/notes\/files\//i.test(href)) window.open(href, "_blank", "noopener,noreferrer");
+        else if (/^(https?|mailto|tel|obsidian|zotero):|^\/api\/notes\/files\//i.test(href)) window.open(mediaUrl(href), "_blank", "noopener,noreferrer");
         return true;
       },
     },

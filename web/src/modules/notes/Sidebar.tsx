@@ -1,3 +1,4 @@
+import { profileKey } from "../../core/session";
 import { closestCenter, DndContext, type DragEndEvent, type DragMoveEvent, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useEffect, useMemo, useState } from "react";
@@ -11,7 +12,7 @@ import { pageHref, titleOf } from "./types";
 
 const STEP = 14;
 const OPEN_KEY = "joker-notes-ouverts";
-const readOpen = () => new Set<number>(JSON.parse(localStorage.getItem(OPEN_KEY) ?? "[]") as number[]);
+const readOpen = () => new Set<number>(JSON.parse(localStorage.getItem(profileKey(OPEN_KEY)) ?? "[]") as number[]);
 
 /** Page tree: click to open, drag to sort, to the right to nest. */
 export function Sidebar({ path }: { path: string[] }) {
@@ -24,7 +25,7 @@ export function Sidebar({ path }: { path: string[] }) {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
 
   useEffect(() => void recovered().then(loadTree), []);
-  useEffect(() => localStorage.setItem(OPEN_KEY, JSON.stringify([...open])), [open]);
+  useEffect(() => localStorage.setItem(profileKey(OPEN_KEY), JSON.stringify([...open])), [open]);
   // The open page is always visible in the tree.
   useEffect(() => {
     if (!pages || !current) return;

@@ -18,8 +18,9 @@ function toField(root: HTMLElement): string {
   const copy = root.cloneNode(true) as HTMLElement;
   for (const el of [...copy.querySelectorAll("*")]) {
     if (el instanceof HTMLImageElement) {
-      const src = el.getAttribute("src") ?? "";
-      if (!src.startsWith(MEDIA)) { el.remove(); continue; }
+      const url = new URL(el.getAttribute("src") ?? "", location.origin);
+      const src = url.pathname;
+      if (url.origin !== location.origin || !src.startsWith(MEDIA)) { el.remove(); continue; }
       const size = ["width", "height", "alt"].map((n) => [n, el.getAttribute(n)] as const);
       for (const a of [...el.attributes]) el.removeAttribute(a.name);
       el.setAttribute("src", decode(src.slice(MEDIA.length)));

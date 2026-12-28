@@ -1,3 +1,4 @@
+import { profileKey } from "../../core/session";
 import { type FormEvent, type SyntheticEvent, useEffect, useState } from "react";
 import { Bubble, Button, Field, type Mood, Notice, Panel, Portrait, RansomTitle } from "../../ui";
 import { StudyScene } from "../../ui/StudyScene";
@@ -155,10 +156,10 @@ function Review({ state, session: s }: { state: State; session: Session }) {
   const counted = String(Math.round(s.net_s / 60));
   // Draft kept: changing page or reloading does not lose the note.
   const draft = `joker-focus-note-${s.id}`;
-  const [note, setNote] = useState(() => localStorage.getItem(draft) ?? "");
+  const [note, setNote] = useState(() => localStorage.getItem(profileKey(draft)) ?? "");
   const write = (text: string) => {
     setNote(text);
-    localStorage.setItem(draft, text);
+    localStorage.setItem(profileKey(draft), text);
   };
   const [minutes, setMinutes] = useState(counted);
   const [rest, setRest] = useState<Rest>(next.kind);
@@ -167,7 +168,7 @@ function Review({ state, session: s }: { state: State; session: Session }) {
     e.preventDefault();
     if (e.currentTarget.closest("form")!.reportValidity())
       void finish(s.id, { note, corrected_minutes: minutes === counted ? null : Number(minutes), rest: take ? rest : null })
-        .then((saved) => saved && localStorage.removeItem(draft));
+        .then((saved) => saved && localStorage.removeItem(profileKey(draft)));
   };
   return (
     <div className="focus-ready">

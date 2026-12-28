@@ -40,4 +40,5 @@ JOKER_SANDBOX=/some/temporary/folder JOKER_MODULES=<id> JOKER_PORT=<port> JOKER_
 JOKER_PORT=<port> JOKER_DEV=<web port> npm --prefix web run dev
 ```
 
+Open the private link printed by the first command once Vite is running.
 `JOKER_SANDBOX` is required for trials: without it, you are using the real data.
