@@ -13,6 +13,7 @@ import "./shell/shell.css";
 import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api } from "./core/api";
+import { hasLocalSession } from "./core/session";
 import type { StudyModule } from "./core/module";
 import { usePath } from "./core/router";
 import { loadSubjects } from "./core/subjects";
@@ -89,4 +90,4 @@ function Wipe({ page }: { page: string }) {
   return turn > 0 && <div className="wipe" key={turn} aria-hidden><i /><i /><i /></div>;
 }
 
-createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById("root")!).render(<StrictMode>{hasLocalSession() ? <App /> : <p>Start Joker Study from its launcher to open your data.</p>}</StrictMode>);

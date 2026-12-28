@@ -36,7 +36,14 @@ class Config:
 
 def from_env() -> tuple[Config, int, set[str] | None]:
     """Trial settings: JOKER_SANDBOX isolates data and backups, JOKER_PORT, JOKER_MODULES=focus,cards."""
-    cfg = Config()
+    legacy = ROOT / "data"
+    support = Path.home() / "Library" / "Application Support" / "Joker Study"
+    existing = legacy.is_dir() and not legacy.is_symlink() and legacy.stat().st_uid == os.getuid()
+    cfg = Config(
+        legacy if existing else support / "Data",
+        Path.home() / "Documents" / "Joker Study Backups" if existing else support / "Backups",
+        None, support / "Theme", ROOT / "theme",
+    )
     if sandbox := os.environ.get("JOKER_SANDBOX"):
         root = Path(sandbox)
         cfg = Config(root / "data", root / "backups", lambda: None, ROOT / "theme")

@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../core/session";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api, type ApiError } from "../../core/api";
 import { proposeCards } from "../../core/cards";
@@ -242,7 +243,7 @@ function IconButton({ page, onPick }: { page: Page; onPick: (icon: string | null
 
 function Cover({ page, readOnly, onChange }: { page: Page; readOnly: boolean; onChange: (cover: string | null) => void }) {
   return (
-    <div className="notes-cover" style={{ backgroundImage: `url("${page.cover}")` }}>
+    <div className="notes-cover" style={{ backgroundImage: `url("${mediaUrl(page.cover ?? "")}")` }}>
       {!readOnly && (
         <div>
           <PopupButton className="notes-ghost dark" content={(anchor, close) => <CoverPicker anchor={anchor} onClose={close} onPick={onChange} />}>Change</PopupButton>
@@ -261,7 +262,7 @@ function CoverPicker({ anchor, onPick, onClose }: { anchor: Anchor; onPick: (cov
   return (
     <Popup anchor={anchor} onClose={onClose} label="Choose a cover" width={380}>
       <div className="notes-covers">
-        {images.map((name) => <button type="button" key={name} aria-label={name.replace(/\.[^.]+$/, "")} style={{ backgroundImage: `url("/theme/${encodeURIComponent(name)}")` }} onClick={() => pick(`/theme/${encodeURIComponent(name)}`)} />)}
+        {images.map((name) => <button type="button" key={name} aria-label={name.replace(/\.[^.]+$/, "")} style={{ backgroundImage: `url("${mediaUrl(`/theme/${encodeURIComponent(name)}`)}")` }} onClick={() => pick(`/theme/${encodeURIComponent(name)}`)} />)}
       </div>
       {error && <p className="notes-none" role="alert">{error}</p>}
       <div className="notes-popup-foot">

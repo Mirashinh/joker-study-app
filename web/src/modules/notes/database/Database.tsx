@@ -1,3 +1,4 @@
+import { profileKey } from "../../../core/session";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { navigate } from "../../../core/router";
 import { Button, Dialog } from "../../../ui";
@@ -21,7 +22,7 @@ const memory = (id: number) => `joker-notes-vue:${id}`;
 export function DatabaseView({ id, inline = false, viewId, onView, readOnly = false }: { id: number; inline?: boolean; viewId?: string; onView?: (viewId: string) => void; readOnly?: boolean }) {
   const { db, error, setError, actions, question, setQuestion } = useDatabase(id);
   const name = usePageRef(id);
-  const [chosen, setChosen] = useState(() => viewId || localStorage.getItem(memory(id)) || "");
+  const [chosen, setChosen] = useState(() => viewId || localStorage.getItem(profileKey(memory(id))) || "");
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [peek, setPeek] = useState<number | null>(null);
@@ -31,7 +32,7 @@ export function DatabaseView({ id, inline = false, viewId, onView, readOnly = fa
   const pick = (v: string) => {
     setChosen(v);
     if (inline) onView?.(v);
-    else localStorage.setItem(memory(id), v);
+    else localStorage.setItem(profileKey(memory(id)), v);
   };
   const rows = useMemo(() => (db && view ? rowsFor(db.rows, view, db.properties, query) : []), [db, view, query]);
   const properties = db?.properties;

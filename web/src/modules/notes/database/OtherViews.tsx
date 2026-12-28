@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../../core/session";
 import { DndContext, type DragEndEvent, PointerSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageIcon } from "../EmojiPicker";
@@ -111,7 +112,7 @@ export function Gallery({ rows, shown, readOnly, open, add }: ViewProps) {
     <div className="notes-gallery">
       {rows.slice(0, limit).map((row) => (
         <button type="button" key={row.id} className="notes-card tall" onClick={() => open(row.id)}>
-          <span className="notes-cardcover" style={{ backgroundImage: row.cover ? `url("${row.cover}")` : undefined }}>{!row.cover && <PageIcon icon={row.icon} />}</span>
+          <span className="notes-cardcover" style={{ backgroundImage: row.cover ? `url("${mediaUrl(row.cover)}")` : undefined }}>{!row.cover && <PageIcon icon={row.icon} />}</span>
           <CardBody row={row} shown={shown} />
         </button>))}
       {rows.length > limit && <button type="button" className="notes-addcard" onClick={() => setLimit(limit + 120)}>Show more ({rows.length - limit})</button>}

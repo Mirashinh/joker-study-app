@@ -290,7 +290,7 @@ class Backups:
             work = Path(tempfile.mkdtemp(prefix=".restore-", dir=data.parent))
             try:
                 incoming, previous = work / "new", work / "old"
-                incoming.mkdir()
+                incoming.mkdir(mode=0o700)
                 extract(folder / name, incoming, self.store.latest_version(), "copy")
                 try:
                     saved = self.create("avant-restauration").name

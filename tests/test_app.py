@@ -125,3 +125,42 @@ def test_api_of_an_absent_module_answers_a_clear_404(client, method):
     r = getattr(client, method)("/api/absent/chose")
     assert r.status_code == 404
     assert "module" in r.json()["detail"]
+
+
+def test_launched_sessions_isolate_data_and_media(cfg, clock, tmp_path):
+    from dataclasses import replace
+
+    from server.local import LocalSession
+
+    other_cfg = replace(cfg, data_dir=tmp_path / "other", backup_dir=tmp_path / "other-backups")
+    first = LocalSession(5055, cfg.data_dir)
+    second = LocalSession(5056, other_cfg.data_dir)
+    assert first.profile != second.profile
+    assert first.profile == LocalSession(5057, cfg.data_dir).profile
+    cfg.theme_dir.mkdir()
+    (cfg.theme_dir / "study.mp4").write_bytes(b"0123456789")
+
+    with (
+        TestClient(create_app(cfg, clock, local_session=first), base_url=HOST) as owner,
+        TestClient(
+            create_app(other_cfg, clock, local_session=second), base_url="http://127.0.0.1:5056"
+        ) as other,
+    ):
+        own = {"Authorization": f"Bearer {first.token}"}
+        foreign = {"Authorization": f"Bearer {second.token}"}
+        added = owner.post("/api/subjects", json={"name": "Biologie"}, headers=own)
+        assert added.status_code == 201
+        subject = added.json()
+        url = f"/api/subjects/{subject['id']}"
+
+        assert other.get("/api/subjects", headers=foreign).json() == []
+        assert owner.get("/api/backups").status_code == 403
+        assert owner.get("/api/subjects", params={"media": first.media}).status_code == 403
+        assert owner.patch(url, json={"archived": True}, headers=foreign).status_code == 403
+        assert owner.patch(url, json={"archived": True}, params={"media": first.media}).status_code == 403
+        assert owner.get("/theme/study.mp4", params={"media": second.media}).status_code == 403
+        video = owner.get("/theme/study.mp4", params={"media": first.media}, headers={"Range": "bytes=2-5"})
+        assert (video.status_code, video.content) == (206, b"2345")
+        assert video.headers["cache-control"] == "no-store"
+        assert owner.patch(url, json={"archived": True}, headers=own | {"Origin": "http://127.0.0.1:5056"}).status_code == 403
+        assert owner.get("/api/subjects", headers=own).json() == [subject]

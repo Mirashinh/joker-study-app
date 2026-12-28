@@ -7,7 +7,6 @@ final class JokerStudy: NSObject, NSApplicationDelegate, WKNavigationDelegate, W
     private var worker: Process?
     private var control: FileHandle?
     private var address: URL?
-    private var session = UUID().uuidString + UUID().uuidString
     private var closing = false
 
     private let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -83,7 +82,6 @@ final class JokerStudy: NSObject, NSApplicationDelegate, WKNavigationDelegate, W
         let input = Pipe()
         let output = Pipe()
         let previousPort = UserDefaults.standard.integer(forKey: "ServerPort")
-        session = UUID().uuidString + UUID().uuidString
         address = nil
         process.executableURL = executable
         process.currentDirectoryURL = support
@@ -92,7 +90,6 @@ final class JokerStudy: NSObject, NSApplicationDelegate, WKNavigationDelegate, W
             "HOME": FileManager.default.homeDirectoryForCurrentUser.path,
             "JOKER_DESKTOP_SUPPORT": support.path,
             "JOKER_DESKTOP_RESOURCES": resources.path,
-            "JOKER_DESKTOP_SESSION": session,
             "JOKER_DESKTOP_PORT": String(previousPort > 0 ? previousPort : 0),
         ]
         process.standardInput = input
@@ -113,14 +110,14 @@ final class JokerStudy: NSObject, NSApplicationDelegate, WKNavigationDelegate, W
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let handle = output.fileHandleForReading
             var line = Data()
-            while let byte = try? handle.read(upToCount: 1), !byte.isEmpty, line.count < 128 {
+            while let byte = try? handle.read(upToCount: 1), !byte.isEmpty, line.count < 256 {
                 if byte.first == 10 { break }
                 line.append(byte)
             }
             try? handle.close()
             guard let text = String(data: line, encoding: .utf8),
-                  text.hasPrefix("JOKER_PORT="), let port = Int(text.dropFirst(11)),
-                  let url = URL(string: "http://127.0.0.1:\(port)/") else { return }
+                  text.hasPrefix("JOKER_URL="), let url = URL(string: String(text.dropFirst(10))),
+                  url.scheme == "http", url.host == "127.0.0.1", let port = url.port else { return }
             DispatchQueue.main.async {
                 guard let self, !self.closing, self.worker === process, process.isRunning else { return }
                 self.address = url
@@ -139,9 +136,7 @@ final class JokerStudy: NSObject, NSApplicationDelegate, WKNavigationDelegate, W
         webView = view
         window.contentView = view
         window.makeFirstResponder(view)
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
-        request.setValue(session, forHTTPHeaderField: "X-Joker-Desktop-Session")
-        view.load(request)
+        view.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData))
     }
 
     private func isLocal(_ url: URL) -> Bool {

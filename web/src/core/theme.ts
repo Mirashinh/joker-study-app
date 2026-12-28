@@ -1,3 +1,4 @@
+import { mediaUrl } from "./session";
 import { useSyncExternalStore } from "react";
 import { api } from "./api";
 
@@ -6,7 +7,7 @@ const listeners = new Set<() => void>();
 
 export async function loadTheme() {
   const names = await api.get<string[]>("/theme");
-  images = new Map(names.map((n) => [n.replace(/\.[^.]+$/, ""), `/theme/${encodeURIComponent(n)}`]));
+  images = new Map(names.map((n) => [n.replace(/\.[^.]+$/, ""), mediaUrl(`/theme/${encodeURIComponent(n)}`)]));
   listeners.forEach((fn) => fn());
 }
 

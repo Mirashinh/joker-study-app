@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../core/session";
 import * as pdfjs from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { EventBus, PDFLinkService, PDFViewer } from "pdfjs-dist/web/pdf_viewer.mjs";
@@ -81,7 +82,7 @@ export class Reader {
     size.observe(box);
     this.abort.signal.addEventListener("abort", () => size.disconnect());
     this.task = pdfjs.getDocument({
-      url: `/api/library/documents/${doc}/file`, BinaryDataFactory: LocalParts, useWorkerFetch: false,
+      url: mediaUrl(`/api/library/documents/${doc}/file`), BinaryDataFactory: LocalParts, useWorkerFetch: false,
       cMapUrl: "local/", standardFontDataUrl: "local/", wasmUrl: "local/", isEvalSupported: false,
     } as Parameters<typeof pdfjs.getDocument>[0]);
     this.task.promise.then((pdf) => {

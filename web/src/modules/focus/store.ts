@@ -1,3 +1,4 @@
+import { profileKey } from "../../core/session";
 import { useSyncExternalStore } from "react";
 import { api } from "../../core/api";
 import type { SceneSource } from "../../ui/StudyScene";
@@ -29,7 +30,7 @@ interface View { state: State | null; error: string | null; now: number; busy: b
  */
 let view: View = { state: null, error: null, now: Date.now(), busy: false };
 const listeners = new Set<() => void>();
-const others = new BroadcastChannel("joker-focus");
+const others = new BroadcastChannel(profileKey("joker-focus"));
 let worker: Worker | null = null;
 let lastBeat = Date.now();
 let turn = 0;

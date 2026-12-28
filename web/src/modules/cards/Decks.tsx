@@ -1,3 +1,4 @@
+import { mediaUrl } from "../../core/session";
 import { type FormEvent, useState } from "react";
 import { api } from "../../core/api";
 import { useSubjects } from "../../core/subjects";
@@ -170,7 +171,7 @@ function Export({ deck }: { deck: Deck }) {
     <div className="cards-form">
       <p>{plural(deck.total, "card")}, with images. The file opens in Anki.</p>
       <label className="cards-check"><input type="checkbox" checked={scheduling} onChange={(e) => setScheduling(e.target.checked)} /> Keep my progress</label>
-      <div className="actions"><a className="btn main" download href={`/api/cards/decks/${deck.id}/export?scheduling=${scheduling}`}>Download</a></div>
+      <div className="actions"><a className="btn main" download href={mediaUrl(`/api/cards/decks/${deck.id}/export?scheduling=${scheduling}`)}>Download</a></div>
     </div>
   );
 }

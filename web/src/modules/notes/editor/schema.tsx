@@ -1,3 +1,4 @@
+import { profileKey } from "../../../core/session";
 import {
   BlockNoteSchema, createBlockSpec, createCodeBlockSpec, createExtension, createQuoteBlockSpec, defaultBlockSpecs, defaultInlineContentSpecs,
   defaultProps, plainContentToString,
@@ -20,7 +21,7 @@ export const LANGUAGES: Record<string, { name: string; aliases?: string[] }> = {
 };
 
 /** A toggle created by typing is open: you write in it right away. */
-export const openToggle = (blockId: string) => localStorage.setItem(`toggle-${blockId}`, "true");
+export const openToggle = (blockId: string) => localStorage.setItem(profileKey(`toggle-${blockId}`), "true");
 
 /** Enter on the last empty line of a toggle leaves it. */
 function leavable<S extends { implementation: { experimental_keyboard?: unknown } }>(spec: S): S {
