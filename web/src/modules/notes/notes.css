@@ -490,3 +490,6 @@ button.notes-thname:hover i { color: #fff; }
   .notes-rule > .notes-filters { grid-column: 1 / -1; }
 }
 .notes-editor .bn-source-block-popup :is(code, pre) { background: none; color: inherit; padding: 0; }
+
+.notes-relation-choices { display: grid; gap: 0.3rem; max-height: 15rem; overflow-y: auto; }
+.notes-relation-choices label { display: flex; align-items: center; gap: 0.4rem; }

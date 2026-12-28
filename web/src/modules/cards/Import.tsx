@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { api } from "../../core/api";
 import { Button, Notice, Panel } from "../../ui";
 import { plural, to } from "./data";
-import { ErrorLine, Page, useTask } from "./parts";
+import { ErrorLine, Page } from "./parts";
 
 interface Summary {
   found: number; new: number; updated: number; duplicate: number;
@@ -10,21 +10,50 @@ interface Summary {
   added: { notes: number; cards: number; decks: number; media: number };
 }
 
+type ImportState = { busy: boolean; result: Summary | null; error: string | null };
+let state: ImportState = { busy: false, result: null, error: null };
+const listeners = new Set<() => void>();
+
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
+
+function update(next: ImportState) {
+  state = next;
+  listeners.forEach((fn) => fn());
+}
+
+async function importDeck(file: File, scheduling: boolean) {
+  if (state.busy) return;
+  update({ busy: true, result: null, error: null });
+  const form = new FormData();
+  form.append("file", file);
+  form.append("scheduling", String(scheduling));
+  try {
+    const result = await api.upload<Summary>("/cards/import", form);
+    update({ busy: false, result, error: null });
+  } catch (e) {
+    update({ busy: false, result: null, error: (e as Error).message });
+  }
+}
+
 export function Import() {
   const [file, setFile] = useState<File | null>(null);
   const [scheduling, setScheduling] = useState(true);
-  const [result, setResult] = useState<Summary | null>(null);
   const [over, setOver] = useState(false);
-  const task = useTask();
-  const choose = (f?: File) => { if (f) { setFile(f); setResult(null); task.clear(); } };
-  const send = () => task.run(async () => {
-    const form = new FormData();
-    form.append("file", file!);
-    form.append("scheduling", String(scheduling));
-    setResult(null);
-    setResult(await api.upload<Summary>("/cards/import", form));
-    setFile(null);
-  });
+  const { busy, result, error } = useSyncExternalStore(subscribe, () => state);
+  const choose = (f?: File) => {
+    if (!f || busy) return;
+    setFile(f);
+    update({ busy: false, result: null, error: null });
+  };
+  const send = () => {
+    if (!file || busy) return;
+    void importDeck(file, scheduling).then(() => {
+      if (state.result) setFile((current) => current === file ? null : current);
+    });
+  };
   return (
     <Page title="Import">
       <Panel flat className="cards-sheet">
@@ -33,12 +62,13 @@ export function Import() {
           <div className={`cards-drop ${over ? "over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
             onDrop={(e) => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files[0]); }}>
             <p>{file ? <b>{file.name}</b> : "Drop an .apkg file here"}</p>
-            <label className="btn quiet">Choose a file<input type="file" accept=".apkg,.colpkg" onChange={(e) => { choose(e.target.files?.[0]); e.target.value = ""; }} /></label>
+            <label className="btn quiet">Choose a file<input type="file" accept=".apkg,.colpkg" disabled={busy} onChange={(e) => { choose(e.target.files?.[0]); e.target.value = ""; }} /></label>
           </div>
-          <label className="cards-check"><input type="checkbox" checked={scheduling} onChange={(e) => setScheduling(e.target.checked)} /> Keep my progress and the options</label>
+          <label className="cards-check"><input type="checkbox" disabled={busy} checked={scheduling} onChange={(e) => setScheduling(e.target.checked)} /> Keep my progress and the options</label>
           <p className="muted">Your current cards stay in place: a whole collection (.colpkg) is added, it replaces nothing.</p>
-          <ErrorLine text={task.error} />
-          <div className="actions"><Button disabled={!file || task.busy} onClick={send}>{task.busy ? "Importing…" : "Import"}</Button></div>
+          <ErrorLine text={error} />
+          {busy && <Notice>Import in progress. You can use Focus, Library and Notes in the meantime.</Notice>}
+          <div className="actions"><Button disabled={!file || busy} onClick={send}>{busy ? "Importing…" : "Import"}</Button></div>
         </div>
       </Panel>
       {result && (

@@ -14,17 +14,21 @@ HOST = "http://127.0.0.1:5055"
 
 
 def write_pdf(pages, outline=(), rotate=0, encrypt=False) -> bytes:
-    """`pages`: a list of pages, each made of lines, "text" or (text, size)."""
+    """Pages of text or tuples (text, size) and (text, size, x, y)."""
     objs = ["<< /Type /Catalog /Pages 2 0 R {} >>", None,
             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"]
     kids = []
     for lines in pages:
         y, out = 780, []
         for line in lines:
-            text, size = line if isinstance(line, tuple) else (line, 11)
-            y -= size * 1.4
+            if isinstance(line, tuple) and len(line) == 4:
+                text, size, x, baseline = line
+            else:
+                text, size = line if isinstance(line, tuple) else (line, 11)
+                y -= size * 1.4
+                x, baseline = 60, y
             safe = text.replace("\\", r"\\").replace("(", r"\(").replace(")", r"\)")
-            out.append(f"BT /F1 {size} Tf 60 {y:.1f} Td ({safe}) Tj ET")
+            out.append(f"BT /F1 {size} Tf {x} {baseline:.1f} Td ({safe}) Tj ET")
         body = "\n".join(out)
         objs.append(f"<< /Length {len(body.encode('cp1252'))} >>\nstream\n{body}\nendstream")
         objs.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate {rotate} "

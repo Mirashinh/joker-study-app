@@ -15,6 +15,7 @@ export interface Actions {
   saveView: (view: View, change: { name?: string; type?: ViewType; config?: Partial<ViewConfig> }) => Promise<void>;
   addView: (name: string, type: ViewType, config?: ViewConfig) => Promise<string | null>;
   deleteView: (view: View) => Promise<void>;
+  properties: () => Property[];
   addProperty: (name: string, type: PropertyType) => Promise<string | null>;
   changeProperty: (p: Property, change: Partial<Pick<Property, "name" | "type" | "config">> & { force?: boolean }) => Promise<void>;
   deleteProperty: (p: Property) => Promise<void>;
@@ -49,12 +50,13 @@ export function useDatabase(id: number) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const rows = db?.rows;
+  const linked = db?.properties.some((p) => p.type === "relation" || p.type === "rollup");
   useNews(useCallback((n) => {
-    if ((n.kind === "database" && n.id === id) || (n.kind === "page" && rows?.some((r) => r.id === n.id))) {
+    if (linked || (n.kind === "database" && n.id === id) || (n.kind === "page" && rows?.some((r) => r.id === n.id))) {
       clearTimeout(timer.current);
       timer.current = setTimeout(() => void reload(), 300);
     }
-  }, [id, rows, reload]));
+  }, [id, linked, rows, reload]));
 
   const actions = useMemo<Actions>(() => {
     /** Apply `now` on screen, send, and reload the database if sending fails. */
@@ -65,7 +67,7 @@ export function useDatabase(id: number) {
       try {
         const out = await send();
         if (again) await reload();
-        announce({ kind: "database", id });
+        announce({ kind: "database", id }, true);
         return out;
       } catch (e) {
         await reload();
@@ -76,6 +78,7 @@ export function useDatabase(id: number) {
     const rowsOf = (d: Database, row: number, change: (r: Database["rows"][number]) => Database["rows"][number]) =>
       ({ ...d, rows: d.rows.map((r) => (r.id === row ? change(r) : r)) });
     const self: Actions = {
+      properties: () => latest.current?.properties ?? [],
       setValues: async (row, values) => void await run(() => api.patch(`/notes/pages/${row}/props`, { values }),
         (d) => rowsOf(d, row, (r) => ({ ...r, props: Object.fromEntries(Object.entries({ ...r.props, ...values }).filter(([, v]) => v !== null)), updated_at: new Date().toISOString() }))),
       rename: async (row, title) => {
@@ -109,7 +112,7 @@ export function useDatabase(id: number) {
         try {
           setError(null);
           await api.patch(`/notes/properties/${p.id}`, change);
-          announce({ kind: "database", id });
+          announce({ kind: "database", id }, true);
         } catch (e) {
           if ((e as ApiError).status === 409 && !change.force) setQuestion({ text: (e as Error).message, yes: () => void self.changeProperty(p, { ...change, force: true }) });
           else setError((e as Error).message);

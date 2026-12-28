@@ -13,7 +13,7 @@ export function RowProperties({ page, databaseId, readOnly, onChange }: { page: 
   const [edit, setEdit] = useState<{ property: Property; anchor: Anchor } | null>(null);
   if (error) return <p className="notes-error" role="alert">{error}</p>;
   if (!db) return null;
-  const row = { ...page, serial: page.serial ?? 0 } as Row;
+  const row = db.rows.find((r) => r.id === page.id) ?? ({ ...page, serial: page.serial ?? 0 } as Row);
   const save = async (p: Property, value: unknown) => {
     const props = { ...page.props, [p.id]: value };
     if (value === null) delete props[p.id];

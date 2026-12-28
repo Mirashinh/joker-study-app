@@ -2,8 +2,11 @@ import type { PageRef } from "../types";
 
 export type PropertyType =
   | "text" | "number" | "select" | "multi_select" | "status" | "date" | "checkbox" | "url" | "email" | "phone" | "files"
-  | "created_time" | "edited_time" | "unique_id";
+  | "created_time" | "edited_time" | "unique_id" | "relation" | "rollup" | "formula";
 export type ViewType = "table" | "board" | "calendar" | "gallery" | "list" | "timeline";
+
+export type Rollup = "count" | "sum" | "average" | "minimum" | "maximum";
+export type RowLink = Pick<PageRef, "id" | "title">;
 
 export interface Option {
   id: string;
@@ -13,12 +16,20 @@ export interface Option {
   group?: "todo" | "doing" | "done";
 }
 
-/** `config` depends on the type: a future type (relation, rollup, formula) keeps its own settings there. */
 export interface Property {
   id: string;
   name: string;
   type: PropertyType;
-  config: { options?: Option[]; format?: string; prefix?: string };
+  config: {
+    options?: Option[];
+    format?: string;
+    prefix?: string;
+    database?: number | null;
+    relation?: string | null;
+    property?: string | null;
+    aggregate?: Rollup;
+    expression?: string;
+  };
 }
 
 export interface Rule {
@@ -63,6 +74,7 @@ export interface Row {
   icon: string | null;
   cover: string | null;
   props: Record<string, unknown>;
+  relations?: Record<string, RowLink[]>;
   serial: number;
   created_at: string;
   updated_at: string;
@@ -90,13 +102,15 @@ export interface Database {
 
 /** The item's name is filtered and sorted like a column. */
 export const TITLE: Property = { id: "title", name: "Name", type: "text", config: {} };
-export const AUTOMATIC: readonly PropertyType[] = ["created_time", "edited_time", "unique_id"];
+export const AUTOMATIC: readonly PropertyType[] = ["created_time", "edited_time", "unique_id", "formula", "rollup"];
+export const NUMERIC: readonly PropertyType[] = ["number", "unique_id", "formula", "rollup"];
 export const DATES: readonly PropertyType[] = ["date", "created_time", "edited_time"];
 export const GROUPABLE: readonly PropertyType[] = ["status", "select", "multi_select", "checkbox"];
 
 export const TYPE_NAMES: Record<PropertyType, string> = {
   text: "Text", number: "Number", select: "Select", multi_select: "Multi-select", status: "Status", date: "Date",
   checkbox: "Checkbox", url: "Link", email: "E-mail", phone: "Phone", files: "Files",
+  relation: "Relation", rollup: "Rollup", formula: "Formula",
   created_time: "Created", edited_time: "Last edited", unique_id: "Unique ID",
 };
 export const VIEW_NAMES: Record<ViewType, string> = {

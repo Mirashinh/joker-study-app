@@ -11,13 +11,13 @@ from typing import Any
 
 from fastapi import HTTPException
 
-from . import pages
+from . import calculations, pages
 
-AUTOMATIC = {"created_time", "edited_time", "unique_id"}
+AUTOMATIC = {"created_time", "edited_time", "unique_id"} | calculations.COMPUTED
 CHOICES = {"select", "status"}
 WITH_OPTIONS = CHOICES | {"multi_select"}
 TEXTS = {"text", "url", "email", "phone"}
-TYPES = TEXTS | WITH_OPTIONS | AUTOMATIC | {"number", "date", "checkbox", "files"}
+TYPES = TEXTS | WITH_OPTIONS | AUTOMATIC | {"number", "date", "checkbox", "files", "relation"}
 VIEWS = {"table", "board", "calendar", "gallery", "list", "timeline"}
 COLORS = ("grey", "red", "orange", "yellow", "green", "blue", "purple", "pink")
 STATUS = [{"id": "todo", "name": "To do", "color": "grey", "group": "todo"},
@@ -55,7 +55,7 @@ def clean(type: str, config: dict, value: Any) -> Any:
         if type == "url" and re.match(r"\s*(javascript|data|vbscript):", value, re.I):
             raise refuse("This address is not accepted.")
         return value
-    if type == "number" and isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+    if type == "number" and calculations.number(value) is not None:
         return value
     if type == "checkbox" and isinstance(value, bool):
         return value
@@ -166,7 +166,60 @@ def add_property(db: Connection, database_id: int, name: str, type: str, config:
         raise refuse("This column type does not exist yet.")
     if type == "status" and not config.get("options"):
         config = {**config, "options": STATUS}
-    return add_item(db, "properties", database_id, name, type, check_config(config))
+    return add_item(db, "properties", database_id, name, type, property_config(db, database_id, type, config))
+
+
+def property_config(db: Connection, database_id: int, kind: str, config: dict, previous: dict | None = None) -> dict:
+    if kind == "relation":
+        target = config.get("database")
+        if target is None:
+            return {}
+        if type(target) is not int or not db.execute(
+            "SELECT 1 FROM pages WHERE id = ? AND kind = 'database' AND trash_root IS NULL", (target,)
+        ).fetchone():
+            raise refuse("Choose a database for this relation.")
+        return {"database": target}
+    if kind not in calculations.COMPUTED:
+        return check_config(config)
+    columns = items(db, "properties", database_id)
+    if kind == "rollup":
+        relation, field = config.get("relation"), config.get("property")
+        function = config.get("aggregate", "count")
+        if not isinstance(function, str) or function not in calculations.AGGREGATES:
+            raise refuse("Choose a supported rollup calculation.")
+        if relation is None:
+            return {}
+        linked = next((p for p in columns if p["id"] == relation and p["type"] == "relation"), None)
+        if not linked or not (target := linked["config"].get("database")):
+            raise refuse("Choose a relation with a linked database.")
+        if function != "count" and not any(
+            p["id"] == field and p["type"] in calculations.NUMERIC
+            for p in items(db, "properties", target)
+        ):
+            raise refuse("Choose a numeric column from the linked database.")
+        return {"relation": relation, "aggregate": function, "property": field if function != "count" else None}
+
+    expression = config.get("expression", "")
+    if not isinstance(expression, str):
+        raise refuse("Enter an arithmetic formula.")
+    expression = expression.strip()
+    if not expression:
+        return {}
+    old = previous or {}
+    if old.get("type") == "formula" and old["config"].get("expression") == expression:
+        return old["config"]
+    try:
+        _, refs = calculations.formula(expression)
+    except (SyntaxError, ValueError, RecursionError):
+        raise refuse("Use numbers, [column names], parentheses and +, -, * or /.") from None
+    ids = []
+    for name in refs:
+        matches = [p["id"] for p in columns if p["name"].casefold() == name.casefold()
+                   and p["type"] in calculations.NUMERIC and p["id"] != old.get("id")]
+        if len(matches) != 1:
+            raise refuse(f"Choose an unambiguous numeric column for [{name}].")
+        ids.append(matches[0])
+    return {"expression": expression, "references": ids}
 
 
 def check_config(config: dict) -> dict:
@@ -197,12 +250,19 @@ def change_property(db: Connection, property_id: str, name: str | None, type: st
     p = item(db, "properties", property_id)
     if type is not None and type not in TYPES:
         raise refuse("This column type does not exist yet.")
-    new_config = check_config(config if config is not None else p["config"])
-    if type and type != p["type"]:
+    changing_type = bool(type and type != p["type"])
+    new_type = type or p["type"]
+    keep_options = new_type in WITH_OPTIONS and p["type"] in WITH_OPTIONS
+    new_config = p["config"] if not changing_type or keep_options else {}
+    if config is not None:
+        new_config = config
+    if changing_type and new_type == "status" and p["type"] not in WITH_OPTIONS:
+        new_config = {**new_config, "options": [dict(o) for o in STATUS]}
+    if changing_type or config is not None:
+        new_config = property_config(db, p["database_id"], new_type, new_config, p)
+    if changing_type or (new_type == "relation" and new_config != p["config"]):
         new_config = json.loads(json.dumps(new_config))
-        if type == "status" and p["type"] not in WITH_OPTIONS:
-            new_config["options"] = [dict(o) for o in STATUS]
-        change_values(db, p, type, new_config, force)
+        change_values(db, p, new_type, new_config, force)
     db.execute("UPDATE properties SET name = coalesce(?, name), type = coalesce(?, type), config = ? WHERE id = ?",
                (name, type, pages.dump(new_config), property_id))
 
@@ -214,7 +274,9 @@ def change_values(db: Connection, p: dict, type: str, config: dict, force: bool)
         if p["id"] not in props:
             continue
         old = props.pop(p["id"])
-        value = convert(p["type"], p["config"], type, config, old)
+        value = None if "relation" in (p["type"], type) or type in calculations.COMPUTED else convert(
+            p["type"], p["config"], type, config, old
+        )
         if not is_empty(value):
             props[p["id"]] = value
         elif not is_empty(old):
@@ -262,13 +324,31 @@ def delete_view(db: Connection, view_id: str) -> None:
 
 def read(db: Connection, database_id: int) -> dict:
     d = database(db, database_id)
+    columns = items(db, "properties", database_id)
     rows = [dict(r) for r in db.execute(
         "SELECT id, title, icon, cover, props, serial, is_template, created_at, updated_at FROM pages "
         "WHERE parent_id = ? AND trash_root IS NULL ORDER BY position, id", (database_id,))]
     for r in rows:
         r["props"] = json.loads(r["props"])
+    source = calculations.Values(db, database_id, [r for r in rows if not r["is_template"]], columns,
+                                 lambda target: items(db, "properties", target))
+    for r in rows:
+        if r["is_template"]:
+            continue
+        for p in columns:
+            if p["type"] in calculations.COMPUTED:
+                if (value := source.display(database_id, r, p)) is not None:
+                    r["props"][p["id"]] = value
+            elif p["type"] == "relation":
+                related = source.related(r, p)
+                r["props"].pop(p["id"], None)
+                if related:
+                    r["props"][p["id"]] = [row["id"] for row in related]
+                    r.setdefault("relations", {})[p["id"]] = [
+                        {"id": row["id"], "title": row["title"]} for row in related
+                    ]
     return {"id": d["id"], "title": d["title"], "icon": d["icon"],
-            "properties": items(db, "properties", database_id), "views": items(db, "views", database_id),
+            "properties": columns, "views": items(db, "views", database_id),
             "rows": [r for r in rows if not r["is_template"]],
             "templates": [{k: r[k] for k in ("id", "title", "icon")} for r in rows if r["is_template"]]}
 
@@ -280,7 +360,24 @@ def cleaned(db: Connection, database_id: int, values: dict[str, Any], known: dic
         if key not in known:
             raise refuse("This column no longer exists.")
         p = known[key]
-        out[key] = None if is_empty(value) and p["type"] not in AUTOMATIC else clean(p["type"], p["config"], value)
+        if p["type"] in AUTOMATIC:
+            raise refuse("This column fills itself in.")
+        if is_empty(value):
+            out[key] = None
+        elif p["type"] == "relation":
+            target = p["config"].get("database")
+            if not target or not isinstance(value, list) or not all(type(v) is int for v in value):
+                raise refuse("Choose rows from the linked database.")
+            ids = list(dict.fromkeys(value))
+            found = db.execute(
+                "SELECT count(*) FROM pages WHERE parent_id = ? AND trash_root IS NULL AND is_template = 0 "
+                "AND id IN (SELECT value FROM json_each(?))", (target, json.dumps(ids))
+            ).fetchone()[0]
+            if found != len(ids):
+                raise refuse("A selected row is no longer in the linked database.")
+            out[key] = ids
+        else:
+            out[key] = clean(p["type"], p["config"], value)
     return out
 
 

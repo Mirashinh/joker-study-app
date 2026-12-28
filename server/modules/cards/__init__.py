@@ -458,7 +458,7 @@ class Cards:
                     while chunk := file.file.read(1 << 20):
                         out.write(chunk)
                 package.inspect(path)
-                with self.engine.open() as col:
+                with self.engine.importing() as col:
                     return package.load(col, path, scheduling)
 
         @r.get("/decks/{deck_id}/export")

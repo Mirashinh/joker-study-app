@@ -9,6 +9,8 @@ from anki.errors import AnkiException, DBError, NotFoundError
 from fastapi import HTTPException, Request
 from fastapi.routing import APIRoute
 
+from ...backup import BackupError
+
 # original ids of Anki's note types, independent of the language
 KINDS = {1: "basic", 2: "reversed", 3: "optional", 4: "typing", 5: "cloze", 6: "occlusion"}
 DEFAULT_DECK = 1
@@ -52,14 +54,28 @@ class Route(APIRoute):
 class Engine:
     def __init__(self, ctx):
         self.lock, self.path, self._col = ctx.lock, ctx.data_dir / "collection.anki2", None
+        self._importing = False
 
     @contextmanager
     def open(self):
         """The collection, for one thread at a time. Keep nothing from it after the block."""
         with self.lock:
+            if self._importing:
+                raise Problem("Cards are importing a deck. Try again when the import finishes.", 409)
             if self._col is None:
                 self._col = self._load()
             yield self._col
+
+    @contextmanager
+    def importing(self):
+        """Reserve the Anki collection while the import runs outside the app's shared lock."""
+        with self.open() as col:
+            self._importing = True
+        try:
+            yield col
+        finally:
+            with self.lock:
+                self._importing = False
 
     def _load(self) -> Collection:
         try:
@@ -77,6 +93,8 @@ class Engine:
     def close(self):
         """Really close: the file can then be copied or replaced."""
         with self.lock:
+            if self._importing:
+                raise BackupError("Wait for the deck import to finish before backing up or restoring.")
             if self._col:
                 self._col.close()
                 self._col = None

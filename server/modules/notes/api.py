@@ -265,6 +265,28 @@ def build_router(ctx, store) -> APIRouter:
 
     # --- databases
 
+    @router.get("/database-options")
+    def database_options():
+        with store.connect() as db:
+            return [dict(r) for r in db.execute(
+                "SELECT id, title FROM pages WHERE kind = 'database' AND trash_root IS NULL ORDER BY title, id"
+            )]
+
+    @router.get("/databases/{database_id}/properties")
+    def properties(database_id: int):
+        with store.connect() as db:
+            databases.database(db, database_id)
+            return databases.items(db, "properties", database_id)
+
+    @router.get("/databases/{database_id}/rows")
+    def row_options(database_id: int):
+        with store.connect() as db:
+            databases.database(db, database_id)
+            return [dict(r) for r in db.execute(
+                "SELECT id, title FROM pages WHERE parent_id = ? AND trash_root IS NULL AND is_template = 0 "
+                "ORDER BY title, id", (database_id,)
+            )]
+
     @router.get("/databases/{database_id}")
     def read_database(database_id: int):
         with store.connect() as db:

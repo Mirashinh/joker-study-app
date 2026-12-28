@@ -78,7 +78,7 @@ def test_two_edits_of_different_columns_both_stay(api, base):
 
 
 def test_unknown_column_type_is_refused(api, base):
-    api("POST", f"/databases/{base}/properties", 422, json={"name": "x", "type": "formula"})
+    api("POST", f"/databases/{base}/properties", 422, json={"name": "x", "type": "unsupported"})
 
 
 def test_changing_a_type_converts_what_it_can(api, base):
@@ -191,3 +191,55 @@ def test_two_thousand_rows_stay_fast(api, base):
     assert len(rows) == 2000 and rows[-1]["props"][p] == 1999
     api.move(rows[-1]["id"], parent=base, first=True)
     assert time.perf_counter() - start < 1
+
+
+def test_relations_and_calculated_columns_follow_live_rows(api, base):
+    source = api.page("Assignments", kind="database")["id"]
+    hours = prop(api, source, "number", "Hours")
+    first = add(api, source, "First", props={hours: 2})
+    second = add(api, source, "Second", props={hours: 4})
+    relation = prop(api, base, "relation", "Assignments", database=source)
+    total = prop(api, base, "rollup", "Total", relation=relation, property=hours, aggregate="sum")
+    cost = prop(api, base, "formula", "Cost", expression="[Total] * (15 + 5)")
+    row = add(api, base, "Weekend", props={relation: [first, second, first]})
+
+    read = api("GET", f"/databases/{base}")["rows"][0]
+    assert read["props"] == {relation: [first, second], total: 6, cost: 120}
+    assert read["relations"][relation] == [{"id": first, "title": "First"}, {"id": second, "title": "Second"}]
+    assert api.get(row)["props"] == {relation: [first, second]}
+    api("PATCH", f"/pages/{row}/props", 422, json={"values": {relation: [row]}})
+    api("PATCH", f"/pages/{row}/props", 422, json={"values": {cost: None}})
+    api("PATCH", f"/properties/{total}", json={"name": "Total hours"})
+    api("PATCH", f"/pages/{second}/props", json={"values": {hours: 8}})
+    assert values(api, base)["Weekend"][cost] == 200
+    api("DELETE", f"/pages/{first}")
+    assert values(api, base)["Weekend"] == {relation: [second], total: 8, cost: 160}
+
+
+def test_copy_remaps_self_relation_and_formula_columns(api, base):
+    qty = prop(api, base, "number", "Quantity")
+    relation = prop(api, base, "relation", "Items", database=base)
+    total = prop(api, base, "rollup", "Total", relation=relation, property=qty, aggregate="average")
+    prop(api, base, "formula", "Double", expression="[Total] * 2")
+    source = add(api, base, "Task", props={qty: 4})
+    add(api, base, "Overview", props={relation: [source]})
+    copied_id = api("POST", f"/pages/{base}/duplicate")["id"]
+    copied = api("GET", f"/databases/{copied_id}")
+    columns = {p["name"]: p["id"] for p in copied["properties"]}
+    rows = {r["title"]: r for r in copied["rows"]}
+    assert rows["Overview"]["props"] == {
+        columns["Items"]: [rows["Task"]["id"]], columns["Total"]: 4, columns["Double"]: 8,
+    }
+    assert values(api, base)["Overview"][total] == 4
+
+
+def test_formula_requires_supported_math_and_known_numeric_columns(api, base):
+    for expression in ("[Missing] + 2", "sum(2, 3)", "2 ** 8", "3 +"):
+        api("POST", f"/databases/{base}/properties", 422,
+            json={"name": "Test", "type": "formula", "config": {"expression": expression}})
+    prop(api, base, "formula", "Undefined", expression="1 / 0")
+    first = prop(api, base, "formula", "First")
+    prop(api, base, "formula", "Second", expression="[First] + 2")
+    api("PATCH", f"/properties/{first}", json={"config": {"expression": "[Second] + 1"}})
+    add(api, base, "Row")
+    assert values(api, base)["Row"] == {}

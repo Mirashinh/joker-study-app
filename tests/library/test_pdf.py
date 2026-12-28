@@ -124,3 +124,22 @@ def test_failed_ocr_flags_the_page_and_goes_on(scan, monkeypatch):
     monkeypatch.setattr(pdf, "recognize", boom)
     page = read(scan)
     assert page.text == "" and page.confidence == 0
+
+
+def test_positioned_matrix_cells_are_read_by_row(pdf_file):
+    path = pdf_file([[
+        ("[", 42, 95, 700), ("1", 12, 122, 723), ("3", 12, 122, 705),
+        ("2", 12, 144, 723), ("4", 12, 144, 705), ("]", 42, 160, 700),
+    ]])
+    with pdf.Document(path) as doc:
+        page = doc.read(1, ocr=False)
+    assert page.text == "[ 1 2\n3 4 ]"
+    assert [w["t"] for w in page.lines()[1]["words"]] == ["3", "4", "]"]
+
+
+def test_positioned_power_and_index_are_preserved(pdf_file):
+    path = pdf_file([[("x", 18, 60, 720), ("2", 11, 69, 727), ("a", 18, 110, 720), ("1", 11, 120, 715)]])
+    with pdf.Document(path) as doc:
+        page = doc.read(1, ocr=False)
+    assert page.text == "x² a₁"
+    assert page.rects(1, 2)

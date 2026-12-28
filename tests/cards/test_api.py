@@ -3,6 +3,7 @@ import json
 import shutil
 import time
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import zipfile
 from compression import zstd
 
@@ -375,6 +376,32 @@ def test_export_then_import_elsewhere(client, cfg, clock, tmp_path):
         assert c.get(f"{C}/media/{name}").status_code == 200
         again = ok(c.post(f"{C}/import", files={"file": ("bio.apkg", r.content)}))
         assert (again["new"], again["duplicate"], again["added"]["cards"]) == (0, 1, 0)
+
+
+def test_deck_import_only_reserves_the_collection(client, monkeypatch):
+    from server.modules.cards import package
+
+    importing, finish = threading.Event(), threading.Event()
+
+    def slow_load(*_):
+        importing.set()
+        assert finish.wait(5)
+        return {"added": {"cards": 1}}
+
+    monkeypatch.setattr(package, "inspect", lambda _: None)
+    monkeypatch.setattr(package, "load", slow_load)
+    with ThreadPoolExecutor(2) as threads:
+        upload = threads.submit(client.post, f"{C}/import", files={"file": ("deck.apkg", b"test")})
+        try:
+            assert importing.wait(5)
+            subjects = threads.submit(client.get, "/api/subjects")
+            assert subjects.result(timeout=3).status_code == 200
+            assert client.get(f"{C}/decks").status_code == 409
+            assert client.post("/api/backups").status_code == 500
+        finally:
+            finish.set()
+        assert ok(upload.result()) == {"added": {"cards": 1}}
+    assert client.get(f"{C}/decks").status_code == 200
 
 
 def test_import_of_a_whole_collection_merges_it(client, tmp_path):

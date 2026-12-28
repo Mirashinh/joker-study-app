@@ -229,28 +229,46 @@ def duplicate(db: Connection, page_id: int, at: str) -> int:
         content = json.loads(row(db, new)["content"])
         blocks.relink(content, new_ids)
         db.execute("UPDATE pages SET content = ? WHERE id = ?", (dump(content), new))
-        copy_schema(db, old, new)
+        copy_schema(db, old, new, new_ids)
         index_links(db, new, content)
         index(db, new)
     move(db, new_ids[page_id], source["parent_id"], page_id, False)
     return new_ids[page_id]
 
 
-def copy_schema(db: Connection, old: int, new: int) -> None:
-    """Columns and views of a copied database. Their ids change: they are followed in views and values."""
-    ids = {r["id"]: f"{r['id'].split('-')[0]}-{new}" for table in ("properties", "views")
-           for r in db.execute(f"SELECT id FROM {table} WHERE database_id = ?", (old,))}
-    if not ids:
+def copy_schema(db: Connection, old: int, new: int, pages: dict[int, int]) -> None:
+    """Redirect copied properties, views and relations to the copied pages and columns."""
+    columns = db.execute("SELECT * FROM properties WHERE database_id = ?", (old,)).fetchall()
+    views = db.execute("SELECT * FROM views WHERE database_id = ?", (old,)).fetchall()
+    if not columns and not views:
         return
+    ids = {r["id"]: f"{r['id'].split('-')[0]}-{new}" for r in [*columns, *views]}
 
     def swap(text: str) -> str:
         return re.sub(r'"([^"\\]+)"', lambda m: f'"{ids.get(m[1], m[1])}"', text)
-    for table in ("properties", "views"):
-        for r in db.execute(f"SELECT * FROM {table} WHERE database_id = ?", (old,)).fetchall():
-            db.execute(f"INSERT INTO {table} VALUES (?, ?, ?, ?, ?, ?)",
-                       (ids[r["id"]], new, r["name"], r["type"], swap(r["config"]), r["position"]))
+
+    targets = set()
+    for prop in columns:
+        config = json.loads(swap(prop["config"]))
+        if prop["type"] == "relation" and config.get("database") in pages:
+            targets.add(prop["id"])
+            config["database"] = pages[config["database"]]
+        if prop["type"] == "rollup" and isinstance(config.get("property"), str):
+            stem, _, parent = config["property"].rpartition("-")
+            if parent.isdigit() and int(parent) in pages:
+                config["property"] = f"{stem}-{pages[int(parent)]}"
+        db.execute("INSERT INTO properties VALUES (?, ?, ?, ?, ?, ?)",
+                   (ids[prop["id"]], new, prop["name"], prop["type"], dump(config), prop["position"]))
+
+    for view in views:
+        db.execute("INSERT INTO views VALUES (?, ?, ?, ?, ?, ?)",
+                   (ids[view["id"]], new, view["name"], view["type"], swap(view["config"]), view["position"]))
     for r in db.execute("SELECT id, props FROM pages WHERE parent_id = ?", (new,)).fetchall():
-        props = {ids.get(k, k): v for k, v in json.loads(r["props"]).items()}
+        previous = json.loads(r["props"])
+        for key in targets & previous.keys():
+            if isinstance(previous[key], list):
+                previous[key] = [pages.get(value, value) for value in previous[key]]
+        props = {ids.get(k, k): v for k, v in previous.items()}
         db.execute("UPDATE pages SET props = ? WHERE id = ?", (dump(props), r["id"]))
 
 

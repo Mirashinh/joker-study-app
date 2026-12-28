@@ -16,6 +16,8 @@ import numpy as np
 import pypdfium2 as pdfium
 import pypdfium2.raw as raw
 
+from . import math_layout
+
 LOCK = threading.Lock()  # PDFium accepts one call at a time. Never take ctx.lock inside.
 UNIT = 10_000
 DOUBT = 0.6              # mean OCR confidence below which the page is flagged
@@ -223,8 +225,12 @@ class Document:
             page = self._doc[number - 1]
             size, place = page.get_size(), self._placer(page)
             text = page.get_textpage()
-            lines, sizes = self._words(text, place)
-        lines = [tighten(line) for line in lines]
+            upright = page.get_rotation() == 0
+            lines, sizes = self._words(text, place, scripts=upright)
+        if upright:
+            lines, sizes = math_layout.script_lines(lines, sizes)
+            lines, sizes = math_layout.matrix_lines(lines, sizes)
+        lines = [tighten(line) if size else line for line, size in zip(lines, sizes)]
         body, words = assemble(lines)
         return Page(body, words, heads=self._heads(lines, sizes, size[1]))
 
@@ -246,10 +252,11 @@ class Document:
         return place
 
     @staticmethod
-    def _words(text, place):
+    def _words(text, place, scripts=False):
         """Follow PDFium's characters; it inserts spaces and line breaks itself."""
         lines, sizes = [[]], [Counter()]
         word, box, glued = "", None, False
+        base = previous = script = None
         rect, name, flags = raw.FS_RECTF(), ctypes.create_string_buffer(128), ctypes.c_int()
 
         def close(next_glued=False):
@@ -268,6 +275,8 @@ class Document:
                 c = symbol(c, name.value.decode(errors="replace"))
                 if not c:
                     continue
+            if c.isspace() or c in "\ufffe\x02":
+                base = previous = script = None
             if c in "\ufffe\x02":  # word split at the end of a line: the rest is joined to it
                 close(True)
                 lines.append([])
@@ -280,12 +289,20 @@ class Document:
             elif c.isspace():
                 close()
             else:
-                word += c
                 if raw.FPDFText_GetLooseCharBox(text, i, rect) and rect.right != rect.left:
                     b = place(rect)
+                    if scripts and ord(c) in math_layout.SUPERSCRIPT and base is not None:
+                        if not script or previous is None or abs(b[3] - previous[3]) > (base[3] - base[1]) * 0.15:
+                            script = math_layout.script(b, base)
+                        if script:
+                            c = c.translate(script)
+                    if not script or ord(c) not in script.values():
+                        base, script = (b if c.isalnum() or c in ")]" else None), None
+                    previous = b
                     box = b if box is None else [min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3])]
                     if c.isalnum():
                         sizes[-1][round((rect.top - rect.bottom) * 2) / 2] += 1
+                word += c
         close()
         return lines, sizes
 

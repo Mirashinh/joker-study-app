@@ -1,8 +1,9 @@
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useState } from "react";
+import { useData } from "../../../core/useData";
 import { type Anchor, type Item, Menu, MenuList, Popup, PopupButton } from "../popup";
-import { type Database, DATES, type Filter, GROUPABLE, type Option, type Property, type PropertyType, type Rule, TITLE, TYPE_NAMES, type View, VIEW_NAMES, type ViewConfig, type ViewType } from "./model";
+import { type Database, DATES, type Filter, GROUPABLE, NUMERIC, type Option, type Property, type PropertyType, type Rollup, type RowLink, type Rule, TITLE, TYPE_NAMES, type View, VIEW_NAMES, type ViewConfig, type ViewType } from "./model";
 import { isFilter, optionsOf, shownProperties, testsFor } from "./query";
 import type { Actions } from "./useDatabase";
 import { newOption, Tag } from "./values";
@@ -11,7 +12,7 @@ type Save = (config: Partial<ViewConfig>) => void;
 
 export const TYPE_ICONS: Record<PropertyType, string> = {
   text: "T", number: "#", select: "▾", multi_select: "≔", status: "◐", date: "▦", checkbox: "☑", url: "↗", email: "@", phone: "☎", files: "⎘",
-  created_time: "⏱", edited_time: "✎", unique_id: "N°",
+  created_time: "⏱", edited_time: "✎", unique_id: "N°", relation: "↔", rollup: "Σ", formula: "ƒ",
 };
 export const VIEW_ICONS: Record<ViewType, string> = { table: "▤", board: "▥", calendar: "▦", gallery: "▣", list: "≡", timeline: "▬" };
 
@@ -187,12 +188,72 @@ export function PropertyMenu({ anchor, onClose, property: p, actions, extra = []
             )}
             {p.type === "number" && <label className="notes-line">Format<select value={p.config.format ?? "number"} onChange={(e) => config({ format: e.target.value })}><option value="number">Number</option><option value="percent">Percent</option><option value="euro">Euro</option></select></label>}
             {p.type === "unique_id" && <label className="notes-line">Prefix<input defaultValue={p.config.prefix ?? ""} maxLength={10} onBlur={(e) => e.target.value !== (p.config.prefix ?? "") && config({ prefix: e.target.value.trim() })} /></label>}
+            {(p.type === "relation" || p.type === "rollup" || p.type === "formula") &&
+              <CalculationSettings key={p.id} property={p} columns={actions.properties()} save={config} />}
             <MenuList onClose={close} items={[
               { key: "type", label: "Type", icon: TYPE_ICONS[p.type], hint: TYPE_NAMES[p.type], stay: true, run: () => setStep("type") }, ...extra,
               { key: "delete", label: "Delete column", icon: "✕", danger: true, stay: true, run: () => setStep("delete") }]} />
           </>
         )}
     </Popup>
+  );
+}
+
+const ROLLUPS: Record<Rollup, string> = { count: "Count rows", sum: "Sum", average: "Average", minimum: "Minimum", maximum: "Maximum" };
+
+function CalculationSettings({ property: p, columns, save }: {
+  property: Property; columns: Property[]; save: (config: Property["config"]) => void;
+}) {
+  const links = columns.filter((c) => c.type === "relation" && c.config.database);
+  const link = links.find((c) => c.id === p.config.relation);
+  const target = link?.config.database;
+  const { data: databases, error: databasesError } = useData<RowLink[]>(p.type === "relation" ? "/notes/database-options" : null);
+  const { data: targetColumns, error: columnsError } = useData<Property[]>(
+    p.type === "rollup" && target ? `/notes/databases/${target}/properties` : null,
+  );
+  const [expression, setExpression] = useState(p.config.expression ?? "");
+  if (p.type === "formula") return (
+    <form className="notes-form" onSubmit={(e) => { e.preventDefault(); save({ expression }); }}>
+      <label>Arithmetic formula
+        <input aria-label="Arithmetic formula" value={expression} maxLength={512} placeholder="[Hours] * [Rate]" onChange={(e) => setExpression(e.target.value)} />
+      </label>
+      <small>Use a column name in square brackets. Supported operators are +, -, * and /.</small>
+      <button type="submit">Save formula</button>
+    </form>
+  );
+  if (p.type === "relation") return (
+    <div className="notes-form">
+      <label>Linked database<select aria-label="Linked database" value={p.config.database ?? ""} disabled={!databases} onChange={(e) => save({
+        database: e.target.value ? Number(e.target.value) : null,
+      })}>
+        <option value="">Choose a database</option>
+        {databases?.map((d) => <option key={d.id} value={d.id}>{d.title || "Untitled"}</option>)}
+      </select></label>
+      {databasesError && <p className="notes-error" role="alert">{databasesError}</p>}
+    </div>
+  );
+  const fields = (targetColumns ?? []).filter((c) => NUMERIC.includes(c.type) && c.id !== p.id);
+  const aggregate = p.config.aggregate ?? "count";
+  return (
+    <div className="notes-form">
+      <label>Relation<select aria-label="Relation" value={link?.id ?? ""} onChange={(e) => save({
+        relation: e.target.value || null, aggregate: "count", property: null,
+      })}>
+        <option value="">Choose a relation</option>{links.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+      </select></label>
+      {link && <>
+        <label>Calculation<select aria-label="Calculation" value={aggregate} onChange={(e) => {
+          const aggregate = e.target.value as Rollup;
+          save({ aggregate, property: aggregate === "count" ? null : fields.find((c) => c.id === p.config.property)?.id ?? fields[0]?.id });
+        }}>
+          {(Object.keys(ROLLUPS) as Rollup[]).map((key) => <option key={key} value={key} disabled={key !== "count" && !fields.length}>{ROLLUPS[key]}</option>)}
+        </select></label>
+        {aggregate !== "count" && <label>Linked column<select aria-label="Linked column" value={p.config.property ?? ""} onChange={(e) => save({ property: e.target.value })}>
+          <option value="" disabled>Choose a numeric column</option>{fields.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select></label>}
+      </>}
+      {columnsError && <p className="notes-error" role="alert">{columnsError}</p>}
+    </div>
   );
 }
 

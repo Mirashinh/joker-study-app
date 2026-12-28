@@ -1,5 +1,5 @@
 import { addDays, addMonths, localDay, monday, showDate, showMoment, today } from "./dates";
-import { type DateValue, type FileValue, type Filter, type Option, type Property, type PropertyType, type Row, type Rule, type Sort, TITLE, type View } from "./model";
+import { AUTOMATIC, type DateValue, type FileValue, type Filter, NUMERIC, type Option, type Property, type PropertyType, type Row, type Rule, type Sort, TITLE, type View } from "./model";
 
 const plainText = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
@@ -40,9 +40,10 @@ export function textOf(row: Row, p: Property): string {
     case "date": return showDate(v as DateValue);
     case "created_time": case "edited_time": return showMoment(v as string);
     case "unique_id": return showSerial(p, v as number);
-    case "number": return showNumber(p, v as number);
+    case "formula": case "rollup": case "number": return showNumber(p, v as number);
     case "checkbox": return v ? "Yes" : "";
     case "files": return (v as FileValue[]).map((f) => f.name).join(", ");
+    case "relation": return (row.relations?.[p.id] ?? []).map((r) => r.title || "Untitled").join(", ");
     default: return String(v);
   }
 }
@@ -76,7 +77,7 @@ const CHECK: Test[] = [{ id: "checked", label: "is checked", needs: "nothing" },
 
 export function testsFor(type: PropertyType): Test[] {
   switch (type) {
-    case "number": case "unique_id": return NUMBER;
+    case "number": case "unique_id": case "formula": case "rollup": return NUMBER;
     case "select": case "status": return CHOICE;
     case "multi_select": return MANY;
     case "date": case "created_time": case "edited_time": return DATE;
@@ -110,7 +111,7 @@ function passes(row: Row, rule: Rule, props: Map<string, Property>, now: string)
   if (p.type === "checkbox") return (v === true) === (rule.test === "checked");
   if (p.type === "select" || p.type === "status") return (v === rule.value) === (rule.test === "is");
   if (p.type === "multi_select") return ((v as string[] | undefined)?.includes(rule.value as string) ?? false) === (rule.test === "has");
-  if (p.type === "number" || p.type === "unique_id") {
+  if (NUMERIC.includes(p.type)) {
     const n = v as number | undefined, x = Number(rule.value);
     if (rule.test === "neq") return n !== x;
     if (n === undefined) return false;
@@ -135,7 +136,7 @@ function passes(row: Row, rule: Rule, props: Map<string, Property>, now: string)
       default: return within(now, addDays(now, 30));
     }
   }
-  const s = plainText(String(v ?? "")), x = plainText(String(rule.value));
+  const s = plainText(p.type === "relation" ? textOf(row, p) : String(v ?? "")), x = plainText(String(rule.value));
   switch (rule.test) {
     case "contains": return s.includes(x);
     case "not_contains": return !s.includes(x);
@@ -170,6 +171,7 @@ function sortKey(row: Row, p: Property): number | string | undefined {
   if (p.type === "multi_select") return Math.min(...(v as string[]).map(rank));
   if (p.type === "date") return (v as DateValue).start;
   if (p.type === "files") return (v as FileValue[]).length;
+  if (p.type === "relation") return textOf(row, p);
   return v as number | string;
 }
 
@@ -234,7 +236,7 @@ export function valuesFromFilter(filter: Filter | undefined, props: Map<string, 
       continue;
     }
     const type = props.get(r.prop)?.type;
-    if (r.prop === TITLE.id || !type) continue;
+    if (r.prop === TITLE.id || !type || AUTOMATIC.includes(type) || type === "relation") continue;
     if (r.test === "checked") out[r.prop] = true;
     else if (isUnset(r.value)) continue;
     else if (r.test === "is" && (type === "select" || type === "status")) out[r.prop] = r.value;

@@ -1,9 +1,11 @@
 import { mediaUrl } from "../../../core/session";
 import { useState } from "react";
+import { useData } from "../../../core/useData";
+import { pageHref } from "../types";
 import { type Anchor, type Item, MenuList, Popup } from "../popup";
 import { uploadFile } from "../store";
 import { localDay, showDate } from "./dates";
-import { type DateValue, type FileValue, type Option, type Property, type Row } from "./model";
+import { type DateValue, type FileValue, type Option, type Property, type Row, type RowLink } from "./model";
 import { optionsOf, textOf, valueOf } from "./query";
 
 export const Tag = ({ option }: { option: Option }) => <span className="notes-tag" data-color={option.color} data-group={option.group}>{option.name}</span>;
@@ -15,6 +17,8 @@ export function Value({ row, property: p }: { row: Row; property: Property }) {
   if (v === undefined) return null;
   if (p.type === "select" || p.type === "status") return <Tag option={optionsOf(p).find((o) => o.id === v)!} />;
   if (p.type === "multi_select") return <>{(v as string[]).map((id) => <Tag key={id} option={optionsOf(p).find((o) => o.id === id)!} />)}</>;
+  if (p.type === "relation") return <>{(row.relations?.[p.id] ?? []).map((r) =>
+    <a key={r.id} className="notes-filelink" href={`#${pageHref(r.id)}`} onClick={(e) => e.stopPropagation()}>{r.title || "Untitled"}</a>)}</>;
   if (p.type === "files") return <>{(v as FileValue[]).map((f) => <a key={f.url} className="notes-filelink" href={mediaUrl(f.url)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{f.name}</a>)}</>;
   if (p.type === "url" || p.type === "email" || p.type === "phone") {
     const text = String(v);
@@ -43,10 +47,42 @@ interface EditorProps {
 /** Enter a value in a panel placed on the cell. */
 export function ValueEditor(props: EditorProps) {
   const { property: p, anchor, onClose } = props;
+  if (p.type === "relation") return <Popup anchor={anchor} onClose={onClose} label={p.name} width={290}><RelationEditor {...props} /></Popup>;
   if (p.type === "date") return <Popup anchor={anchor} onClose={onClose} label={p.name} width={270}><DateForm {...props} /></Popup>;
   if (p.type === "files") return <Popup anchor={anchor} onClose={onClose} label={p.name} width={280}><FilesForm {...props} /></Popup>;
   if (p.type === "select" || p.type === "status" || p.type === "multi_select") return <Popup anchor={anchor} onClose={onClose} label={p.name} width={250}><Choices {...props} /></Popup>;
   return <TextForm {...props} />;
+}
+
+function RelationEditor({ property, value, onSave, onClose }: EditorProps) {
+  const target = property.config.database;
+  const { data: rows, error } = useData<RowLink[]>(target ? `/notes/databases/${target}/rows` : null);
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<number[]>(Array.isArray(value) ? value as number[] : []);
+  if (!target) return <p className="notes-form">Choose a database in the column settings.</p>;
+  if (error) return <p className="notes-error" role="alert">{error}</p>;
+  const found = rows?.filter((r) => (r.title || "Untitled").toLowerCase().includes(query.trim().toLowerCase())) ?? [];
+  return (
+    <form className="notes-form" onSubmit={(e) => {
+      e.preventDefault();
+      onSave(selected.filter((id) => rows?.some((r) => r.id === id)));
+      onClose();
+    }}>
+      <input autoFocus value={query} placeholder="Find a row" aria-label="Find a row" onChange={(e) => setQuery(e.target.value)} />
+      <div className="notes-relation-choices">
+        {found.slice(0, 50).map((r) => <label key={r.id}>
+          <input type="checkbox" checked={selected.includes(r.id)} onChange={(e) => setSelected(
+            e.target.checked ? [...selected, r.id] : selected.filter((id) => id !== r.id),
+          )} />{r.title || "Untitled"}
+        </label>)}
+        {rows && !found.length && <p>No matching rows.</p>}
+      </div>
+      <div className="notes-popup-foot">
+        <button type="button" onClick={() => (onSave(null), onClose())}>Clear</button>
+        <button type="submit" disabled={!rows}>{selected.length ? `Save ${selected.length}` : "Save"}</button>
+      </div>
+    </form>
+  );
 }
 
 function Choices({ property: p, value, onSave, onOption, onClose }: EditorProps) {
