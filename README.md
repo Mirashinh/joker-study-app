@@ -1,8 +1,10 @@
 # Joker Study
 
-Joker Study is a local-first study workspace for macOS. It combines a focus timer, Anki-compatible
-flashcards, a searchable PDF library, and structured notes. The desktop build runs its server and AI
-models on the Mac, with data stored under the user's macOS account.
+Joker Study uses on-device AI to answer questions about PDFs with page citations, find relevant passages,
+and suggest flashcards from notes or PDFs.
+
+The macOS workspace combines a focus timer, Anki-compatible decks, a PDF reader, and structured notes.
+Study data is stored under your macOS account.
 
 ![Focus timer in the Joker Study desktop app](docs/images/focus.jpg)
 
