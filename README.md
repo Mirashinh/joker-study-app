@@ -1,109 +1,90 @@
-# Joker Study app
+# Joker Study
 
-A study app that runs entirely on your Mac: a focus timer, spaced-repetition cards, a PDF library with a local AI chat, and notes. No account, no cloud, no tracking.
+Joker Study is a local-first study workspace for macOS. It combines a focus timer, Anki-compatible
+flashcards, a searchable PDF library, and structured notes. The desktop build runs its server and AI
+models on the Mac, with data stored under the user's macOS account.
 
-![Focus session](docs/images/focus.jpg)
+![Focus timer in the Joker Study desktop app](docs/images/focus.jpg)
 
-| | |
+[Download for Apple silicon Macs](https://github.com/Mirashinh/joker-study-app/releases/latest/download/Joker-Study-macOS-arm64.dmg) ·
+[Module architecture](docs/modules.md)
+
+## Study workflows
+
+| Module | Capabilities |
 | --- | --- |
-| ![Cards](docs/images/cards.jpg) | ![Notes](docs/images/notes.jpg) |
+| Focus | Configurable study and break intervals, pause and overtime, retrospective notes, and statistics. |
+| Cards | Anki's scheduling engine with FSRS, cloze and image occlusion, filtered decks, and package import and export. |
+| Library | PDF reading, highlights, local OCR, full-text and semantic search, and answers with links to cited pages. |
+| Notes | Block editing, equations, backlinks, revision history, Markdown import, and database views for tables, boards, calendars, galleries, lists, and timelines. |
 
-## What it does
+| Flashcards | Notes |
+| --- | --- |
+| ![Flashcard deck interface](docs/images/cards.jpg) | ![Block-based notes interface](docs/images/notes.jpg) |
 
-- **Focus**: 50/10 sessions with adjustable durations, pauses, overtime, end notes, categories and simple statistics. Silent video loops of Joker and Morgana play by default during study and breaks. Juno the fox is also available in Focus settings.
-- **Cards**: decks, FSRS scheduling, cloze and image occlusion, filtered decks, search, and `.apkg` import and export. It runs on the real [Anki](https://apps.ankiweb.net) engine.
-- **Library**: drop in PDFs or whole folders, read, highlight, and search. Scanned pages are read with Apple's offline OCR. Ask questions in English or French: answers cite passages, and a click opens the right page.
-- **Notes**: block editor with a `/` menu, nested pages, links and backlinks, equations, history, Markdown import, and databases with table, board, calendar, gallery, list and timeline views.
-- **Between modules**: suggest cards from a note or a PDF page. Nothing enters a deck until you accept it.
-- **Backups**: automatic, local, verified, and restorable from the app.
+The source version supports one-way relations between database rows, numeric rollups, and arithmetic
+formulas such as `[Hours] * [Rate]`. Native PDF extraction preserves aligned bracketed matrix rows and
+recognizable raised or lowered digits. Scanned pages and complex mathematical layouts may still need
+verification against the rendered page. During a deck import, Focus, Library, and Notes remain available
+while Anki has exclusive use of the card collection.
 
-## Mac desktop app
+## Engineering
 
-[Download Joker Study for Apple Silicon](https://github.com/Mirashinh/joker-study-app/releases/latest/download/Joker-Study-macOS-arm64.dmg).
-Open the disk image and drag Joker Study into Applications. The app requires macOS 14 or later and includes
-the server, the Persona theme, and the local chat and search models. Data and backups are stored in
-`~/Library/Application Support/Joker Study`, with Google Drive sync disabled in this edition.
+- **Desktop and web.** A Swift macOS launcher opens the React and TypeScript interface in WebKit. The interface communicates with a local FastAPI server.
+- **Data and recovery.** SQLite migrations are owned by each module. Verified backups cover databases and attachments, and restoration takes a backup of the current state before replacing it.
+- **Document retrieval.** PDFium extracts text and positions, and Apple Vision reads scanned pages. SQLite FTS5 and local embeddings retrieve passages for cited answers in English and French.
+- **Module integration.** Notes and PDFs can suggest flashcards through a shared service. A user reviews the suggestions before they enter a deck.
+- **Session isolation.** The launcher grants a private local session, and browser drafts and preferences are scoped to the installation.
 
-To build the same personal disk image from source on an Apple Silicon Mac, install Python 3.14, Node.js,
-and the Xcode command-line tools, then run:
+[Module contract and development workflow](docs/modules.md)
+
+## Run on Mac
+
+Open the [released DMG](https://github.com/Mirashinh/joker-study-app/releases/latest/download/Joker-Study-macOS-arm64.dmg)
+and drag Joker Study into Applications. The release requires an Apple silicon Mac with macOS 14 or later
+and includes the local inference models. New installations keep data and backups in
+`~/Library/Application Support/Joker Study`.
+
+### Run from source
+
+On a Mac with Python 3.14 and Node.js, clone the repository and run:
 
 ```bash
-JOKER_PERSONAL_CLIPS=1 desktop/build-macos.sh "$(mktemp -d)" "$PWD/Joker-Study-macOS-arm64.dmg"
-```
-
-## Running from source
-
-### Requirements
-
-- macOS (the OCR uses Apple's Vision)
-- Python 3.14 or later
-- Node.js
-- [Ollama](https://ollama.com), only for the AI features
-
-### Start
-
-```bash
-git clone https://github.com/Mirashinh/joker-study-app.git
-cd joker-study-app
 ./start.command
 ```
 
-You can also double-click `start.command`. The first launch installs what it needs and opens a private
-browser session. To share Joker Study with a friend, give them the app or source so they can run it under
-their own macOS account. Each account has its own data and backups.
-
-### Local AI (optional)
+The source launcher opens a private browser session. To enable local AI in this mode, install
+[Ollama](https://ollama.com) and download a chat and embedding model:
 
 ```bash
 ollama pull qwen3.5:4b
 ollama pull qwen3-embedding:0.6b
 ```
 
-The first model answers questions and suggests cards. The second finds passages by meaning, including French questions about an English course. Any other chat model installed in Ollama also works. Small models make mistakes, especially in maths: check the cited page.
+### Build the desktop package
 
-## Data when running from source
-
-New installations store data and backups in `~/Library/Application Support/Joker Study`. An existing
-checkout's `data/` and local backups in `~/Documents/Joker Study Backups` are still used by its owner.
-Automatic backups stay local. The app serves data only to the session opened by the launcher. Browser
-drafts and preferences are scoped to that installation. Existing saved notes are still in the database.
-Browser drafts left unsaved by an earlier version are no longer restored automatically.
-
-Put your own pictures or videos in `~/Library/Application Support/Joker Study/Theme`. The default Persona
-pictures and Focus videos are included in the repository.
-
-## Development
-
-The server is FastAPI and SQLite, the interface is React and TypeScript. Each module lives in its own folder and never imports another one: [docs/modules.md](docs/modules.md) explains the contract.
+On an Apple silicon Mac with the Xcode command-line tools, Python 3.14, and Node.js, run from the repository root:
 
 ```bash
+JOKER_PERSONAL_CLIPS=1 desktop/build-macos.sh "$(mktemp -d)" "$PWD/Joker-Study-macOS-arm64.dmg"
+```
+
+## Development checks
+
+```bash
+python3.14 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/pytest -q
+
+npm --prefix web ci
+npm --prefix web run lint
+npm --prefix web test
+npm --prefix web run build
 ```
 
-```bash
-.venv/bin/pytest -q && npm --prefix web run lint && npm --prefix web test && npm --prefix web run build
-```
-
-Set `JOKER_SANDBOX` to a temporary folder when trying things out, so that your real data is never touched.
-
-## Known limits
-
-- Relations, rollups and formulas are not available in databases yet.
-- Matrices and some formulas are badly extracted from PDFs. The original page is always visible.
-- Large deck imports block the app while they run.
+Set `JOKER_SANDBOX` to a temporary directory for manual testing with a separate database.
 
 ## Licence
 
-Copyright (C) 2026 Mirashinh
-
-This program is free software: you can redistribute it and modify it under the terms of the GNU Affero General Public
-License, version 3 or later. It comes without any warranty. See [LICENSE](LICENSE) for the full text.
-
-In short: you may use, change and share it, including commercially. If you distribute it, or let people use a modified
-version over a network, you must give them its source code under the same licence.
-
-The licence covers the code and the original artwork (Juno, Pip and their scenes). The libraries and fonts have
-their own licences, listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
-
-This is an independent project. It is not affiliated with or endorsed by Anki, Obsidian, Ollama, Apple or Google, whose
-names belong to their owners.
+The source code is licensed under [AGPL-3.0-or-later](LICENSE). Libraries, models, fonts, and bundled
+media are covered separately. [Third-party notices](THIRD_PARTY_LICENSES.md)
