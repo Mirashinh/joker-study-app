@@ -10,7 +10,7 @@ A study app that runs entirely on your Mac: a focus timer, spaced-repetition car
 
 ## What it does
 
-- **Focus**: 50/10 sessions with adjustable durations, pauses, overtime, end notes, categories and simple statistics. Silent video loops of Joker and Morgana play by default during study and breaks. Milo and Juno the fox are also available in Focus settings.
+- **Focus**: 50/10 sessions with adjustable durations, pauses, overtime, end notes, categories and simple statistics. Silent video loops of Joker and Morgana play by default during study and breaks. Juno the fox is also available in Focus settings.
 - **Cards**: decks, FSRS scheduling, cloze and image occlusion, filtered decks, search, and `.apkg` import and export. It runs on the real [Anki](https://apps.ankiweb.net) engine.
 - **Library**: drop in PDFs or whole folders, read, highlight, and search. Scanned pages are read with Apple's offline OCR. Ask questions in English or French: answers cite passages, and a click opens the right page.
 - **Notes**: block editor with a `/` menu, nested pages, links and backlinks, equations, history, Markdown import, and databases with table, board, calendar, gallery, list and timeline views.
@@ -102,7 +102,7 @@ License, version 3 or later. It comes without any warranty. See [LICENSE](LICENS
 In short: you may use, change and share it, including commercially. If you distribute it, or let people use a modified
 version over a network, you must give them its source code under the same licence.
 
-The licence covers the code and the original artwork (Milo, Juno, Pip and their scenes). The libraries and fonts have
+The licence covers the code and the original artwork (Juno, Pip and their scenes). The libraries and fonts have
 their own licences, listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 This is an independent project. It is not affiliated with or endorsed by Anki, Obsidian, Ollama, Apple or Google, whose

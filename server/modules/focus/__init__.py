@@ -36,7 +36,7 @@ class SettingsIn(BaseModel):
     short_minutes: Annotated[int, Field(ge=1, le=60)]
     long_minutes: Annotated[int, Field(ge=1, le=120)]
     long_every: Annotated[int, Field(ge=2, le=12)]
-    scene: Literal["dessin", "juno", "illustration", "clip"]
+    scene: Literal["juno", "illustration", "clip"]
     animation: bool
 
 
